@@ -20,3 +20,18 @@ _Avoid_: delete turn, steal turn, bonus turn.
 
 **Game Code** (stretch goal): a short text code made from a saved game's Moves. Entering it rebuilds that game up to the move before it was won.
 _Avoid_: seed (fine for explaining it, but use one name in code).
+
+**Line**: one of the 10 ways to win on the Board: 4 rows, 4 columns, 2 diagonals.
+_Avoid_: row (unless it's actually a row), path.
+
+**Forced Delete**: a Choice Turn where the Board is full, so the player has no empty square and must delete an opponent's piece. The game shows a message telling them so.
+_Avoid_: must-delete turn.
+
+**Threat**: a Line with 3 of one player's pieces and the 4th square empty. That player wins next placement unless stopped.
+_Avoid_: danger, almost-win.
+
+**Open Line**: a Line with zero of the opponent's pieces, so it can still be won by placing.
+_Avoid_: clear line, free line.
+
+**Most Crucial Piece**: the opponent piece that sits in the most of that opponent's Open Lines. The computer deletes this one.
+_Avoid_: key piece, best piece.

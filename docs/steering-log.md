@@ -27,3 +27,21 @@ You'll use these in your write-up and slides. Template:
   like "the computer weighs its options" has to become an ordered list of if/else checks. My twist means
   draws need their own rule, since the board may never fill up.
 - **Next:** /project-plan (settle the draw rule, the computer's order of checks, and how Choice Turns work in Two Player mode).
+
+## 2026-11-27 — Project plan
+- **Goal:** Turn my proposal into docs/02-project-plan.md and settle the rules my proposal left open.
+- **What I asked for:** A plan covering every official requirement, with Must/Should/Could priorities,
+  a build order, and a test checklist.
+- **How I steered / corrected Claude:**
+  - Claude suggested a 40-move cap or "all lines blocked" as the draw rule. I rejected both: a draw is
+    only when nobody can win AND nobody can delete, which became "board full on a normal turn."
+  - I asked for an on-screen sign when the board fills up right before a Choice Turn (Forced Delete).
+  - I wrote the computer's ordered list of checks myself. Claude pointed out it never deleted, so we
+    added a delete step for forks (the player has 2+ threats) and for Forced Deletes.
+  - I asked Claude to explain "most crucial piece" as a counting loop in CSC110 terms, and what "extend" means.
+  - I questioned Claude's claim that the Must computer steps "use the twist." Claude admitted they
+    barely do, so the fork-delete step moved from Should to Must.
+  - I added a Clear Data option and a "?" button that shows the name rules.
+- **What I learned:** "No possible way to win" has to become something code can check. Finding the
+  most crucial piece uses the find-the-maximum loop pattern. Only completed games count toward totals.
+- **Next:** /class-design.
