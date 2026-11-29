@@ -58,3 +58,36 @@ Newest at the bottom. Template:
 **Decided:** The unfinished game is saved after every move, so closing and reopening resumes it exactly. Starting a New Game mid-game asks "Abandon this game?"; an abandoned game is not added to past results. Clear Data (after "Are you sure?") erases past results and totals only, not the unfinished game.
 **Why:** Autosave means nothing is lost if the app closes, and only completed games should count toward totals ("count each completed game once").
 **Other options:** Manual Save button; Clear Data erasing everything.
+
+## D10: Unfinished Games are kept, not deleted (replaces the "abandoned" part of D9)
+**Decided:** If New Game is started while a game is still in progress, that game is moved into a separate **Unfinished Games** list instead of being thrown away. Unfinished Games are saved like History but are kept apart from completed games and do not count toward totals while unfinished. Autosave after every move (D9) stays the same.
+**Why:** Nothing the players did is lost, and totals stay honest because only completed games count.
+**Other options:** Delete the abandoned game (old D9).
+
+## D11: Totals are shown as Wins / Losses / Draws
+**Decided:** Per-player totals are shown in the order W / L / D.
+**Why:** My preference: wins and losses side by side reads more naturally.
+
+## D12: Unfinished Games can be resumed and then count in totals; History list is named historyCompletedGames
+**Decided:** An Unfinished Game can be resumed. When it is finished, it moves from `unfinishedGames` into `historyCompletedGames` and counts in player totals, once, like any completed game. In code, the list of completed games is named `historyCompletedGames`.
+**Why:** Players can come back to a game they left, and its result should count. Moving it (not copying it) between lists makes sure it is counted exactly once. The longer name makes it clear the list holds only completed games.
+**Other options:** View-only Unfinished Games (no resume).
+
+## D13: Resuming swaps games; Resume is a Should feature
+**Decided:** Resuming an Unfinished Game makes it the Current Game. If the old Current Game has moves, it goes into `unfinishedGames` (the two swap places). Resume is a Should feature, built after the Dec 7 feature freeze if time allows. Unfinished Games are shown as a second list in the History window, with the same filters and move review.
+**Why:** No game is ever thrown away (D10), and all Must features come first. One shared window reuses the filter and review code.
+**Other options:** Resume only when no game is in progress; a separate Unfinished Games window.
+
+## D14: Vs Computer, the human is X (choose-your-symbol is a stretch goal)
+**Decided:** In Vs Computer mode the human is always X and moves first, so the CPU is O. Letting the human pick X or O is a Could (stretch) feature.
+**Why:** Simpler to build and test, and the human gets the first Choice Turn (move 7).
+
+## D15: Model methods return an error message String; games are saved as their move list
+**Decided:** Methods like `place(row, col)` return `""` if the move worked, or an error message to show the player. A game is saved as its move list only; on load the moves are replayed onto an empty Board to rebuild it.
+**Why:** One call gives the UI both "did it work?" and "what do I say?". Saving only the moves means the board and the move list can never disagree, and replay reuses tested code.
+**Other options:** `boolean` return + `getLastError()`; saving all 16 squares too.
+
+## D16: Clear Data lets the player choose what to erase (replaces the Clear Data part of D9)
+**Decided:** One Clear Data button opens a choice: *Completed games*, *Unfinished games*, *Both*, or *Cancel*. Whole lists only. The confirm message names the count: *Completed* → "Delete 5 completed games? Your Totals will reset & this can't be undone!"; *Unfinished* → "Delete 3 unfinished games? This can't be undone!"; *Both* → "Delete these games? (3 Unfinished; 5 Completed) This can't be undone!" The Current Game is never erased. If an Unfinished Game is resumed and finished after a clear, it counts in the new totals like any completed game. Deleting one chosen game is a stretch goal (F20).
+**Why:** The player can reset totals without losing games they might come back to (or the other way round). Naming the count makes them stop and check.
+**Other options:** Clear everything at once (old D9); separate Clear buttons; deleting single games now.

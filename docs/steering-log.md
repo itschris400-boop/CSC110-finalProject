@@ -45,3 +45,24 @@ You'll use these in your write-up and slides. Template:
 - **What I learned:** "No possible way to win" has to become something code can check. Finding the
   most crucial piece uses the find-the-maximum loop pattern. Only completed games count toward totals.
 - **Next:** /class-design.
+
+## 2026-11-29 — Class design
+- **Goal:** Design my classes and write docs/03-class-design.md.
+- **What I asked for:** A list of classes and what each one stores and does, plus a class diagram, then
+  answers to the open design questions.
+- **How I steered / corrected Claude:**
+  - Claude's plan threw away a game if New Game was clicked mid-game. I changed that: those games are
+    saved in a new "Unfinished Games" list instead of being deleted.
+  - I then decided Unfinished Games can be resumed, and once finished they count in totals.
+  - I renamed the History list to `historyCompletedGames` and reordered totals to Wins / Losses / Draws.
+  - I kept "human is always X" but added choosing your own symbol as a stretch goal next to Game Codes.
+  - I asked Claude to explain its recommendations (returning an error String instead of true/false,
+    and whether replaying moves costs more computing power) before I accepted them.
+  - Claude offered Clear Data as "everything" or "completed only". I came up with letting the player choose
+    completed, unfinished, or both, asked Claude to grill me on it, and wrote my own confirm messages.
+  - I explained GameManager back to Claude twice. Claude corrected me: GameManager decides WHEN `Game` and
+    `ComputerPlayer` act, not HOW, and the UI may read data but every change must go through GameManager.
+- **What I learned:** One owner per rule: each rule lives in exactly one class. GameManager is the single
+  doorway for changes, which is what makes sure each finished game is counted once. Moving a game
+  between lists (not copying it) keeps it in one place.
+- **Next:** /ui-prototype.

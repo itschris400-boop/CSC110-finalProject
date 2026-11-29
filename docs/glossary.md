@@ -35,3 +35,9 @@ _Avoid_: clear line, free line.
 
 **Most Crucial Piece**: the opponent piece that sits in the most of that opponent's Open Lines. The computer deletes this one.
 _Avoid_: key piece, best piece.
+
+**Current Game**: the one game on the Board right now. Autosaved after every move.
+_Avoid_: active game, open game.
+
+**Unfinished Game**: a game that was left before anyone won or drew, because New Game was started. Kept in the Unfinished Games list. Not counted in totals unless it is resumed and finished.
+_Avoid_: abandoned game, saved game, paused game.

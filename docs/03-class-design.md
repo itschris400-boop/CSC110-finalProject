@@ -1,39 +1,296 @@
 # Class Design (Data Design)
-<!-- Fill with /class-design. Due Mon Nov 30. Keep this TRUE as the code changes: Claude reads it before every feature. -->
+<!-- Filled with /class-design. Due Mon Nov 30. Keep this TRUE as the code changes: Claude reads it before every feature. -->
 
 ## Big picture
-<!-- 2-3 sentences: which class holds what, and how the UI talks to the model. -->
+`GameManager` is the one object the UI talks to. It holds the **Current Game**, the list of completed
+games (`historyCompletedGames`), and the list of **Unfinished Games**. It makes sure each game sits in
+exactly one place. A `Game` owns its `Board` and its list of `Move`s, and it enforces every turn rule.
+`ComputerPlayer` picks the CPU's moves. `GameFileStore` saves and loads everything as one `|` text file.
+The UI classes only read from the model and pass clicks to `GameManager`. They never decide rules.
 
 ## Class diagram
 ```mermaid
 classDiagram
-    class Example {
-        -String name
-        +getName() String
+    class Move {
+        -int number
+        -String symbol
+        -String action
+        -int row
+        -int col
+        +toString() String
     }
+    class Board {
+        -String[][] squares
+        +place(row, col, symbol)
+        +remove(row, col)
+        +isFull() boolean
+        +countInLine(line, symbol) int
+        +findWinner() String
+    }
+    class Game {
+        -String xName
+        -String oName
+        -String mode
+        -String result
+        -Board board
+        -ArrayList~Move~ moves
+        +play(row, col) String
+        +isChoiceTurn() boolean
+        +isForcedDelete() boolean
+        +isOver() boolean
+    }
+    class ComputerPlayer {
+        -Random random
+        +makeMove(Game) String
+    }
+    class PlayerTotals {
+        -String name
+        -int wins
+        -int losses
+        -int draws
+    }
+    class GameManager {
+        -Game currentGame
+        -ArrayList~Game~ historyCompletedGames
+        -ArrayList~Game~ unfinishedGames
+        -ComputerPlayer computer
+        +startNewGame(xName, oName, mode) String
+        +playSquare(row, col) String
+        +getTotals() ArrayList~PlayerTotals~
+    }
+    class GameFileStore {
+        +save(GameManager)
+        +load() GameManager
+    }
+    Game *-- Board : owns 1
+    Game o-- Move : list of
+    GameManager o-- Game : current + 2 lists
+    GameManager --> ComputerPlayer : uses
+    GameManager ..> PlayerTotals : builds
+    ComputerPlayer ..> Game : reads, then plays
+    GameFileStore ..> GameManager : saves / loads
+    MainWindow --> GameManager
+    MainWindow *-- BoardPanel
+    MainWindow ..> NewGameDialog : opens
+    MainWindow ..> HistoryWindow : opens
 ```
 
 ## Classes
-<!-- One section per class. Model classes never import Swing. -->
-### `ClassName` — model | manager | file store | UI
-**Responsibility:**
+
+### `Move` — model
+**Responsibility:** one action in a game: a piece placed or a piece deleted.
 
 | Fields (all private) | Type | Meaning |
 |---|---|---|
-| | | |
+| `number` | `int` | move number, starting at 1 |
+| `symbol` | `String` | who made the move: `"X"` or `"O"` |
+| `action` | `String` | `Move.PLACE` (`"Place"`) or `Move.DELETE` (`"Delete"`) |
+| `row`, `col` | `int` | square, 0–3 in code (shown as 1–4 to players) |
 
 | Method | Purpose |
 |---|---|
-| `ClassName(...)` constructor | |
+| `Move(int number, String symbol, String action, int row, int col)` | constructor |
+| getters for every field (no setters, because a Move never changes) | |
+| `isDelete()` → `boolean` | true if this Move removed a piece |
+| `toString()` | for review, e.g. `"Move 7: X deleted row 4, col 2"` |
 
-**CSC110 concepts shown:**
+**CSC110 concepts shown:** private fields, constructor, getters, `String` constants, `toString`.
+
+### `Board` — model
+**Responsibility:** the 4×4 grid. It stores pieces and answers questions about the 10 Lines. It doesn't know whose turn it is.
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| `squares` | `String[][]` (4×4) | each square is `Board.EMPTY` (`""`), `"X"`, or `"O"` |
+
+Constants: `SIZE = 4`, `LINE_COUNT = 10`, `EMPTY = ""`.
+Line numbers: **0–3 = rows, 4–7 = columns, 8 = diagonal ↘, 9 = diagonal ↙**.
+
+| Method | Purpose |
+|---|---|
+| `Board()` constructor | fills all 16 squares with `EMPTY` |
+| `getSquare(row, col)` → `String` | what is on a square |
+| `isInBounds(row, col)` → `boolean` | row and col are both 0–3 |
+| `isEmpty(row, col)` → `boolean` | the square has no piece |
+| `place(row, col, symbol)` / `remove(row, col)` | change one square (Game checks the rules first) |
+| `isFull()` → `boolean` | no empty squares |
+| `lineRow(line, i)` / `lineCol(line, i)` → `int` | the row/col of the i-th square (0–3) in a Line, e.g. line 9, i=0 → row 0, col 3 |
+| `countInLine(line, symbol)` → `int` | how many of `symbol` are in that Line |
+| `findEmptyInLine(line)` → `int` | square index (`row*4 + col`) of the first empty square in the Line, or -1 |
+| `findWinner()` → `String` | `"X"`, `"O"`, or `""` if no Line has 4 of one symbol |
+| `getWinningLine()` → `int` | the winning Line number or -1 (for F15 highlighting) |
+
+**Square index trick:** one `int` from 0–15 stands for a square. `row = index / 4`, `col = index % 4`.
+This lets a method return "a square" as one number, with -1 meaning "none".
+
+**CSC110 concepts shown:** 2D array, nested `for` loops, integer division and `%`, helper methods.
+
+### `Game` — model
+**Responsibility:** one game: the players, the mode, the board, the move history, and the result.
+It owns every turn rule: alternating turns, Choice Turns, Forced Delete, win, and draw.
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| `xName`, `oName` | `String` | player names (O is `"CPU"` in Vs Computer) |
+| `mode` | `String` | `Game.TWO_PLAYER` or `Game.VS_COMPUTER` |
+| `result` | `String` | `Game.IN_PROGRESS`, `Game.X_WINS`, `Game.O_WINS`, or `Game.DRAW` |
+| `board` | `Board` | this game's board |
+| `moves` | `ArrayList<Move>` | every move in order (places and deletes) |
+
+The move number and whose turn it is are **calculated from `moves.size()`**, not stored, so they can never be wrong.
+
+| Method | Purpose |
+|---|---|
+| `Game(xName, oName, mode)` constructor | empty board, no moves, `IN_PROGRESS` |
+| `getMoveNumber()` → `int` | `moves.size() + 1` |
+| `getCurrentSymbol()` → `String` | `"X"` if the move number is odd, otherwise `"O"` |
+| `getCurrentPlayerName()` → `String` | name that goes with the current symbol |
+| `isChoiceTurn()` → `boolean` | move number ≥ 7 and `(moveNumber - 7) % 3 == 0` (D4) |
+| `isForcedDelete()` → `boolean` | Choice Turn **and** board full (D6) |
+| `isOver()` → `boolean` | result is not `IN_PROGRESS` |
+| `isComputerTurn()` → `boolean` | Vs Computer mode and it's O's turn (D14) |
+| `play(row, col)` → `String` | **what a click does:** empty square → `place`, taken square → `delete`. Returns `""` or an error |
+| `place(row, col)` → `String` | checks: game not over, in bounds, not a Forced Delete, square empty. Then places, adds a Move, updates the result |
+| `delete(row, col)` → `String` | checks: game not over, is a Choice Turn, square has an **opponent** piece. Then removes, adds a Move, updates the result |
+| `updateResult()` (private) | a winner → `X_WINS`/`O_WINS`. Board full and the next turn is not a Choice Turn → `DRAW` |
+| `hasPlayer(name)` → `boolean` | used by filters and totals |
+| getters: names, mode, result, `getBoard()`, `getMoves()` | |
+
+Error messages (returned as Strings, D15): `"That square is taken."` ·
+`"You can only delete on a Choice Turn (moves 7, 10, 13...)."` · `"You can only delete your opponent's pieces."` ·
+`"Board full: you must delete one of your opponent's pieces."` · `"The game is over."`
+
+**CSC110 concepts shown:** object holding other objects (`Board`, `ArrayList<Move>`), methods returning
+`String`/`boolean`, `if/else` validation, `%`, `String` constants, private helper method.
+
+### `ComputerPlayer` — model
+**Responsibility:** chooses and plays the CPU's move by going down the D7 list. Each check is one small method.
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| `random` | `Random` | for the random fallback (step 6) |
+
+| Method | Purpose |
+|---|---|
+| `ComputerPlayer()` constructor | |
+| `makeMove(Game game)` → `String` | runs steps 1–6 in order, plays the first that applies through `game.place`/`game.delete`, and returns what it did for the status bar, e.g. `"CPU deleted your piece at row 2, col 3"` |
+| `findCompletingSquare(board, symbol)` → `int` | square that finishes a Threat for `symbol`, or -1 (step 2 with `"O"`, step 4 with `"X"`) |
+| `countThreats(board, symbol)` → `int` | number of Threats `symbol` has (step 3: 2+ means delete) |
+| `findMostCrucialPiece(board, symbol)` → `int` | the piece of `symbol` in the most of its Open Lines; first one found wins ties (steps 1, 3) |
+| `findExtendSquare(board, symbol)` → `int` | an empty square in the Open Line with the most `symbol` pieces, or -1 (step 5) |
+| `findRandomEmpty(board)` → `int` | any empty square (step 6) |
+
+**CSC110 concepts shown:** loops over Lines and squares, counting and "best so far" patterns, `-1` as "not found", methods that call methods.
+
+### `PlayerTotals` — model
+**Responsibility:** one player name's Wins / Losses / Draws, in that order (D11).
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| `name` | `String` | player name |
+| `wins`, `losses`, `draws` | `int` | counts |
+
+| Method | Purpose |
+|---|---|
+| `PlayerTotals(String name)` constructor | all counts start at 0 |
+| `addWin()`, `addLoss()`, `addDraw()` | add 1 |
+| getters | |
+| `toString()` | e.g. `"Sam   W 2 / L 0 / D 1"` |
+
+**CSC110 concepts shown:** a small class with private counters and methods that change state.
+
+### `GameManager` — manager
+**Responsibility:** owns the Current Game and both game lists, and moves games between them so each game
+is in exactly one place. Checks names, records finished games, filters, builds totals, clears data.
+**The UI always goes through this class** for moves, so finishing a game is never missed.
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| `currentGame` | `Game` | the game on the board, or `null` before the first game |
+| `historyCompletedGames` | `ArrayList<Game>` | finished games; the only list used for totals |
+| `unfinishedGames` | `ArrayList<Game>` | games left mid-play (D10) |
+| `computer` | `ComputerPlayer` | plays the CPU's turns |
+
+Constant: `CPU_NAME = "CPU"`.
+
+| Method | Purpose |
+|---|---|
+| `GameManager()` constructor | no current game, empty lists |
+| `validateNames(xName, oName, mode)` → `String` | D8: blank, same name, `"CPU"` in Two Player, contains `\|` |
+| `startNewGame(xName, oName, mode)` → `String` | validates names. If the Current Game has moves and isn't over → it goes to `unfinishedGames`. Then a new Game becomes current |
+| `playSquare(row, col)` → `String` | `currentGame.play(...)`, then `recordIfFinished()` |
+| `playComputerTurn()` → `String` | `computer.makeMove(currentGame)`, then `recordIfFinished()`; returns what the CPU did |
+| `recordIfFinished()` (private) | if the Current Game just ended → add it to `historyCompletedGames` |
+| `resumeGame(int index)` → `String` | **Should (F18):** remove that game from `unfinishedGames`; Current Game (if it has moves) goes there; resumed game becomes current (D13) |
+| `filterByPlayer(list, name)` / `filterByMode(list, mode)` → `ArrayList<Game>` | new list of matching games (works on either list) |
+| `getTotals()` → `ArrayList<PlayerTotals>` | count from `historyCompletedGames` every time (never saved, so never double-counted) |
+| `clearCompletedGames()` / `clearUnfinishedGames()` | D16; never touches `currentGame` |
+| `setCurrentGame`, `addCompletedGame`, `addUnfinishedGame` | used only by `GameFileStore.load` |
+| getters for the current game and both lists | |
+
+**CSC110 concepts shown:** `ArrayList<Game>` add / remove / get / size, for-each loops, building and
+returning a new `ArrayList`, validation returning messages, `null` checks.
+
+### `GameFileStore` — file store
+**Responsibility:** saves the manager to `data/tictacno-save.txt` and loads it back. Rebuilds each game by replaying its moves (D15).
+
+| Method | Purpose |
+|---|---|
+| `GameFileStore(String filePath)` constructor | normally `"data/tictacno-save.txt"`; tests use a temporary file |
+| `save(GameManager manager)` | writes one line per game (current, completed, unfinished) |
+| `load()` → `GameManager` | reads lines, rebuilds games, puts each in the right place. Missing file → empty manager |
+| `gameToLine(String list, Game game)` → `String` (private) | one game → one `\|` line |
+| `lineToGame(String line)` → `Game` (private) | splits the line, creates the Game, replays each move with `place`/`delete`. A bad line is skipped |
+
+**CSC110 concepts shown:** `String.split`, loops, building Strings, calling model methods. File reading and writing and
+`try/catch` are marked `// BEYOND CSC110:`.
+
+### UI classes (Swing — all marked `// BEYOND CSC110:`)
+| Class | Responsibility |
+|---|---|
+| `Main` | entry point: loads with `GameFileStore`, opens `MainWindow` |
+| `MainWindow` (extends `JFrame`) | holds the manager and store; New Game and History buttons; `saveAndRefresh()` after **every** change (autosave, D9) |
+| `BoardPanel` (extends `JPanel`) | 16 buttons + status bar. Click → `manager.playSquare`; then, if `isComputerTurn()`, → `manager.playComputerTurn()`. Shows any error text |
+| `NewGameDialog` (extends `JDialog`) | two name fields, mode choice, "?" rules button; calls `manager.startNewGame` and shows its error |
+| `HistoryWindow` (extends `JFrame`) | Completed and Unfinished lists, player/mode filters, totals, move review, Resume (F18), Clear Data with a confirm that names the count (D16): "Delete 5 completed games? Your Totals will reset & this can't be undone!" · "Delete 3 unfinished games? This can't be undone!" · "Delete these games? (3 Unfinished; 5 Completed) This can't be undone!" |
 
 ## Where the rules live
 | Rule | Class.method |
 |---|---|
-| | |
+| Can't place on a taken square / off the board | `Game.place` |
+| X first, then alternate | `Game.getCurrentSymbol` |
+| Choice Turn on 7, 10, 13… | `Game.isChoiceTurn` |
+| Delete only on a Choice Turn, only an opponent piece | `Game.delete` |
+| Forced Delete: must delete when the board is full on a Choice Turn | `Game.isForcedDelete`, `Game.place` |
+| 4 in a Line wins | `Board.findWinner`, called by `Game.updateResult` |
+| Draw = board full on a normal turn | `Game.updateResult` |
+| No moves after the game ends | `Game.place`, `Game.delete` |
+| Computer's 6 checks in order | `ComputerPlayer.makeMove` |
+| Name rules | `GameManager.validateNames` |
+| Mid-game New Game → Unfinished Games | `GameManager.startNewGame` |
+| Finished game recorded exactly once | `GameManager.recordIfFinished` |
+| Resume swaps games | `GameManager.resumeGame` |
+| Totals W/L/D from completed games only | `GameManager.getTotals` |
+| Clear Data never touches the Current Game | `GameManager.clearCompletedGames`, `clearUnfinishedGames` |
+| Autosave after every move | `MainWindow.saveAndRefresh` → `GameFileStore.save` |
 
 ## Save file format
-<!-- File name(s) in data/, one record per line, fields separated by | . Show 2-3 example lines. -->
+File: `data/tictacno-save.txt` (a sample copy ships with the project). One game per line:
+`LIST|mode|xName|oName|moves`
+- `LIST` is `CURRENT`, `COMPLETED`, or `UNFINISHED`
+- `moves` = moves separated by `;`, each move written as `action:symbol:row:col` (`P` = place, `D` = delete, rows/cols 0–3)
+- A game with no moves yet has only 4 fields. The result isn't saved, because replaying the moves recalculates it.
+
 ```
+COMPLETED|Two Player|Sam|Alex|P:X:0:0;P:O:1:0;P:X:0:1;P:O:1:1;P:X:0:2;P:O:1:2;P:X:0:3
+UNFINISHED|Two Player|Alex|Jo|P:X:0:0;P:O:3:3;P:X:1:1;P:O:3:2;P:X:2:2;P:O:3:1;D:X:3:1
+CURRENT|Vs Computer|Sam|CPU|P:X:0:0;P:O:1:1;P:X:0:1
 ```
+Line 1: Sam (X) wins with the top row on move 7. Line 2: on move 7 (a Choice Turn), X deletes O's piece at row 4, col 2.
+
+## Tests planned (model rules only)
+`BoardTest`: a win on a row, a column, and each diagonal; `isFull`.
+`GameTest`: taken square; Choice Turn timing; deleting your own piece; deleting on a normal turn; Forced Delete; draw.
+`ComputerPlayerTest`: takes the win; blocks; deletes the Most Crucial Piece on a fork; Forced Delete.
+`GameManagerTest`: name rules; mid-game New Game → unfinished; finished game counted once; totals W/L/D; clear keeps the Current Game.
+`GameFileStoreTest`: save → load round trip gives the same lists and boards.

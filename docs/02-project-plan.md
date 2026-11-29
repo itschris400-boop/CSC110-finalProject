@@ -25,10 +25,11 @@
   4. Player has a Threat → block it
   5. Extend: place in the Open Line with the most CPU pieces
   6. Otherwise → random empty square
-- **Totals:** W/D/L per player name. "CPU" counts as a name. Only completed games count. *(D5, D9)*
+- **Totals:** Wins/Losses/Draws (W/L/D) per player name. *(D11)* "CPU" counts as a name. Only completed games count. *(D5, D9)*
 - **Names:** reject blank names, two identical names, "CPU" in Two Player mode, and names containing `|`. A "?" button shows these rules. *(D8)*
-- **Saving:** autosave after every move. Abandoning a game (New Game mid-game, after a confirm) does **not** record it. *(D9)*
-- **Clear Data:** after "Are you sure?", erases past results and totals only, never the unfinished game. *(D5, D9)*
+- **Saving:** autosave after every move. *(D9)*
+- **Unfinished Games:** starting a New Game mid-game moves the Current Game into the **Unfinished Games** list. It is saved and kept apart from History. It can be resumed, and once finished it counts in totals like any other game. *(D10, D12)*
+- **Clear Data:** one button opens a choice: *Completed games*, *Unfinished games*, *Both*, or *Cancel*. The confirm names the count, e.g. "Delete 5 completed games? Your Totals will reset & this can't be undone!" The Current Game is never erased. *(D16)*
 
 ## Features by priority
 ### Must (needed for requirements)
@@ -37,21 +38,24 @@
 - [ ] F3 Status bar: whose turn, move number, "Choice Turn!", Forced Delete message, result, what the CPU just did
 - [ ] F4 Two Player mode with two names
 - [ ] F5 Computer opponent, steps 1, 2, 3, 4, 6 (forced delete, win, fork-delete, block, random)
-- [ ] F6 New Game: keeps past results; asks "Abandon this game?" if one is in progress
+- [ ] F6 New Game: keeps past results; a game in progress moves to Unfinished Games
 - [ ] F7 Game record: player names, mode, result, full move list (places **and** deletes)
 - [ ] F8 History screen: list of completed games, filter by player name or by mode
 - [ ] F9 Move review: pick a past game and see its moves in order
-- [ ] F10 W/D/L totals per player name
+- [ ] F10 W/L/D totals per player name
 - [ ] F11 Autosave the unfinished game + history to `data/`, load on startup; ship a sample data file
 - [ ] F12 Clear messages: taken square, deleting your own piece, deleting an empty square, placing during a Forced Delete, bad names
 ### Should (makes it good)
 - [ ] F5b Computer step 5 (extend its best Open Line)
-- [ ] F13 Clear Data button (with confirm)
+- [ ] F13 Clear Data button: choose completed, unfinished, or both, with a confirm that names the count *(D16)*
 - [ ] F14 "?" name-rules button
 - [ ] F15 Highlight the 4 winning squares
+- [ ] F18 Resume an Unfinished Game (swaps with the Current Game if it has moves) *(D12, D13)*
 ### Could (stretch)
 - [ ] F16 Game Code: rebuild a saved game up to the move before it was won
 - [ ] F17 Step-through review: watch a past game replay on the board one move at a time
+- [ ] F19 Vs Computer: the human chooses X or O (default: human is X) *(D14)*
+- [ ] F20 Delete one chosen game from History or Unfinished Games *(D16)*
 
 ## Build order
 | When | Build | Done? |
@@ -87,10 +91,10 @@
 | 9 | Vs Computer: leave a 3-in-a-line Threat open | Computer blocks it (or deletes on a Choice Turn with a fork) | ☐ |
 | 10 | Vs Computer: give the computer a winning square | Computer takes it and wins | ☐ |
 | 11 | Finish a game, click New Game | New empty board; the finished game is in History | ☐ |
-| 12 | New Game in the middle of a game → confirm Abandon | Abandoned game is **not** in History; totals unchanged | ☐ |
+| 12 | New Game in the middle of a game | Old game appears in **Unfinished Games**, not History; totals unchanged | ☐ |
 | 13 | History: filter by a player name, then by "Vs Computer" | Only matching games are shown | ☐ |
 | 14 | Pick a past game → Review | Moves are listed in order, including deletes | ☐ |
-| 15 | Check totals after 2 wins + 1 draw for one name | Shows W 2 / D 1 / L 0; reopening the app doesn't double-count | ☐ |
+| 15 | Check totals after 2 wins + 1 draw for one name | Shows W 2 / L 0 / D 1; reopening the app doesn't double-count | ☐ |
 | 16 | Close mid-game, reopen the app | Same board, same turn, same move number; next move works | ☐ |
 | 17 | Enter a blank name, two identical names, "CPU", or `a\|b` | Each is rejected with a clear message | ☐ |
 | 18 | Fresh download → `bash run.sh` | Compiles; sample history appears | ☐ |
