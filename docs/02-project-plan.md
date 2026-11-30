@@ -17,9 +17,9 @@
 ## Rules I decided
 - **Board:** 4×4. Win with 4 in a line: 4 rows, 4 columns, 2 diagonals = 10 **Lines**. X always moves first. *(D1)*
 - **Choice Turns:** move 7, then every 3rd move (7, 10, 13…), until the game ends. Alternates X/O automatically. On a Choice Turn the player either places a piece **or** deletes one opponent piece. *(D4)*
-- **Draw:** the board is full on a normal turn. If the board is full on a Choice Turn, it's a **Forced Delete** and a message says the player must delete. No move cap. *(D6)*
+- **Draw:** the board is full on a normal turn. If the board is full on a Choice Turn, it's a **Forced Delete** and a message says the player must delete. No move cap. *(D6, D24)*
 - **Computer** (first true check wins): *(D7)*
-  1. Forced Delete → delete the player's Most Crucial Piece
+  1. Forced Delete → delete the player's Most Crucial Piece *(only possible when the CPU is X, so it's built with F19, D22, D24)*
   2. Can win → place there
   3. Choice Turn + player has 2+ Threats → delete the Most Crucial Piece
   4. Player has a Threat → block it
@@ -34,10 +34,10 @@
 ## Features by priority
 ### Must (needed for requirements)
 - [ ] F1 Board & rules: place on empty squares, alternate X/O, detect 4-in-a-line wins, detect draws
-- [ ] F2 Choice Turns: place-or-delete on move 7, 10, 13…; Forced Delete when the board is full
+- [ ] F2 Choice Turns: place-or-delete on move 7, 10, 13…; Forced Delete when the board is full; the board turns light yellow on a Choice Turn
 - [ ] F3 Status bar: whose turn, move number, "Choice Turn!", Forced Delete message, result, what the CPU just did
 - [ ] F4 Two Player mode with two names
-- [ ] F5 Computer opponent, steps 1, 2, 3, 4, 6 (forced delete, win, fork-delete, block, random)
+- [ ] F5 Computer opponent, steps 2, 3, 4, 6 (win, fork-delete, block, random). Step 1 is built with F19 *(D22)*
 - [ ] F6 New Game: keeps past results; a game in progress moves to Unfinished Games
 - [ ] F7 Game record: player names, mode, result, full move list (places **and** deletes)
 - [ ] F8 History screen: list of completed games, filter by player name or by mode
@@ -54,15 +54,16 @@
 ### Could (stretch)
 - [ ] F16 Game Code: rebuild a saved game up to the move before it was won
 - [ ] F17 Step-through review: watch a past game replay on the board one move at a time
-- [ ] F19 Vs Computer: the human chooses X or O (default: human is X) *(D14)*
+- [ ] F19 Vs Computer: the human chooses X or O (default: human is X) *(D14)*, plus Computer step 1 (Forced Delete), which can only happen when the CPU is X *(D22)*
 - [ ] F20 Delete one chosen game from History or Unfinished Games *(D16)*
+- [ ] F21 Quick Restart button on the Game tab: a fresh board with the same players and mode. The old game is thrown away: not in History, not in Unfinished Games, not in Totals *(D25)*
 
 ## Build order
 | When | Build | Done? |
 |---|---|---|
 | by Mon Nov 30 | Plan, class design, clickable HTML prototype | ☐ |
 | Nov 30 – Dec 2 | **Model + tests:** Board, Move, Game (place, delete, turn order, Choice Turn timing, win, draw, Forced Delete). **UI:** a 4×4 button grid in Two Player mode + status bar (F1–F4, F12 board errors) | ☐ |
-| Dec 2 – Dec 4 | Computer steps 6 → 2 → 4 → 1 → 3, each with tests (F5). Game record + New Game keeping history (F6, F7) | ☐ |
+| Dec 2 – Dec 4 | Computer steps 6 → 2 → 4 → 3, each with tests (F5). Game record + New Game keeping history (F6, F7) | ☐ |
 | Dec 4 – Dec 6 | Save/load + autosave + sample data (F11). History screen, filters, move review, totals (F8–F10). Name validation (F12) | ☐ |
 | **Dec 7** | **Feature freeze:** all Must features working. Then Should items if time allows | ☐ |
 | Dec 7 – Dec 9 | Bug fixes, fresh-download test of `run.sh`, write-up, concept map, slides, demo practice | ☐ |
@@ -83,11 +84,11 @@
 | 1 | New Two Player game; X clicks a square, then O clicks a square | Pieces alternate X, O; status shows whose turn it is | ☐ |
 | 2 | Click a square that's already taken | Message "That square is taken"; still the same player's turn | ☐ |
 | 3 | Get 4 X's in a column (then repeat with a diagonal) | "X wins!"; board stops accepting moves | ☐ |
-| 4 | Play to move 7 | Status says "Choice Turn: place or delete"; deleting an O works | ☐ |
+| 4 | Play to move 7 | Board turns yellow; status says "Sam's Choice Turn: place or delete · Move 7"; deleting an O works | ☐ |
 | 5 | On a Choice Turn, try to delete your own piece | Message "You can only delete your opponent's pieces" | ☐ |
 | 6 | Try to delete on a normal turn (e.g. move 8) | Not allowed; message explains it isn't a Choice Turn | ☐ |
 | 7 | Fill the board, ending on a normal turn, with no winner | "Draw" | ☐ |
-| 8 | Fill the board just before a Choice Turn | Forced Delete message; placing is blocked until you delete | ☐ |
+| 8 | Play a game with one delete, then fill the board with no winner so move 19 (a Choice Turn) starts on a full board | Forced Delete message; placing is blocked; I delete an O; O can only put it back; then "Draw" | ☐ |
 | 9 | Vs Computer: leave a 3-in-a-line Threat open | Computer blocks it (or deletes on a Choice Turn with a fork) | ☐ |
 | 10 | Vs Computer: give the computer a winning square | Computer takes it and wins | ☐ |
 | 11 | Finish a game, click New Game | New empty board; the finished game is in History | ☐ |
@@ -98,11 +99,13 @@
 | 16 | Close mid-game, reopen the app | Same board, same turn, same move number; next move works | ☐ |
 | 17 | Enter a blank name, two identical names, "CPU", or `a\|b` | Each is rejected with a clear message | ☐ |
 | 18 | Fresh download → `bash run.sh` | Compiles; sample history appears | ☐ |
+| 19 | Vs Computer: click the board while the status bar says "CPU is thinking…" | Nothing happens; about 1 second later the CPU moves and it is my turn | ☐ |
+| 20 | *(F21, stretch)* Mid-game, click Restart → Yes | Empty board with the same two players (X and O names unchanged) and the same mode; the old game is **not** in History or Unfinished, and Totals are unchanged | ☐ |
 
 ## Demo story (3–5 min)
 1. Show History with the sample data and the per-player totals. *(test 15)*
-2. Start Vs Computer and play normal moves, pointing out the status bar. *(1, 2)*
-3. Move 7: my Choice Turn, so I delete a CPU piece. Try deleting my own piece to show the error. *(4, 5)*
+2. Start Vs Computer and play normal moves, pointing out the status bar and "CPU is thinking…". *(1, 2, 19)*
+3. Move 7: the board turns yellow and the status says it's my Choice Turn, so I delete a CPU piece. Try deleting my own piece to show the error. *(4, 5)*
 4. Play a planned series of moves that sets up a fork. On its Choice Turn, the CPU deletes my Most Crucial Piece. *(9)*
 5. Close the app mid-game, reopen, and keep playing. *(16)*
 6. Finish the game. Show it in History, filter by my name, review its moves, show the updated totals. *(11, 13, 14)*

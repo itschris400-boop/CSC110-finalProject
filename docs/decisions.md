@@ -91,3 +91,54 @@ Newest at the bottom. Template:
 **Decided:** One Clear Data button opens a choice: *Completed games*, *Unfinished games*, *Both*, or *Cancel*. Whole lists only. The confirm message names the count: *Completed* → "Delete 5 completed games? Your Totals will reset & this can't be undone!"; *Unfinished* → "Delete 3 unfinished games? This can't be undone!"; *Both* → "Delete these games? (3 Unfinished; 5 Completed) This can't be undone!" The Current Game is never erased. If an Unfinished Game is resumed and finished after a clear, it counts in the new totals like any completed game. Deleting one chosen game is a stretch goal (F20).
 **Why:** The player can reset totals without losing games they might come back to (or the other way round). Naming the count makes them stop and check.
 **Other options:** Clear everything at once (old D9); separate Clear buttons; deleting single games now.
+
+## D17: Status bar shows errors in red for 8 seconds; the window title copies the status bar
+**Decided:** Errors appear in the status bar in red text. After 8 seconds the status bar goes back to the normal turn message (whose turn it is, plus "Choice Turn!" when it is one). Draw and Forced Delete messages also appear in the status bar when they happen. The window title always shows the same text as the status bar, **except errors**: during an error the title keeps the last normal message.
+**Why:** The player always sees the game state in one place, and an error can't get stuck on the screen. The title stays useful, e.g. when the window is in the background.
+**Other options:** a pop-up box for errors; a separate error line under the status bar; errors that stay until the next click.
+
+## D18: History is a tab in the main window (replaces the separate HistoryWindow)
+**Decided:** The main window has two tabs: **Game** and **History**. The History tab has a Completed / Unfinished switch, filters, Totals, Move Review, Resume, and Clear Data. Resuming a game switches to the Game tab automatically. `HistoryWindow` (a `JFrame`) becomes `HistoryPanel` (a `JPanel`).
+**Why:** One window feels like one app, nothing gets lost behind other windows, and the History tab reloads whenever it's opened, so it's never out of date. It's easy to show in the demo.
+**Other options:** a separate History window (can see the board at the same time); three tabs with Unfinished Games as its own tab.
+
+## D19: New Game asks to confirm first
+**Decided:** The New Game button is on the Game tab, above the board. When there's no game in progress, it asks "Create new game?". During a game in progress, it asks "Are you sure? Current game will be saved to unfinished games." Yes → the New Game dialog opens. No → nothing changes.
+**Why:** It stops the player from leaving a game by accident, and it says where the old game goes.
+**Other options:** no confirm; a New Game button in a top bar visible on every tab.
+
+## D20: The CPU "thinks" for 1 second before it moves
+**Decided:** In Vs Computer, after the player's move the status bar says "CPU is thinking…" and the CPU moves 1 second later (a Swing Timer in `BoardPanel`, marked `// BEYOND CSC110:`). Board clicks do nothing while the CPU is thinking. If the player switches tabs during the pause, the CPU still moves. If the app opens (or a game is resumed) on the CPU's turn, the CPU moves after the same 1-second pause. The model doesn't change: the timer just calls `manager.playComputerTurn()`.
+**Why:** It feels more like playing a person, and the player can see their own move before the CPU answers.
+**Other options:** the CPU moves instantly (simpler, nothing to guard).
+
+## D21: Forced Delete is a swap (updates D6 and step 1 of D7)
+**Decided:** On a Forced Delete the player clicks an opponent's piece, and their own piece replaces it, all in one move. It's recorded as a third Move action, `Move.REPLACE` (`R` in the save file). If the swap doesn't make 4 in a line, the board is full on a normal turn, so the game is a draw. The CPU uses its existing logic: first a swap that wins (`findCompletingSquare(board, "O", "X")`, the same method as win/block with a different `target`), otherwise the player's Most Crucial Piece. On every Choice Turn the board turns light yellow.
+**Why:** Before this, a Forced Delete changed nothing: the deleted piece went straight back, and the game was a draw. Now it's a real last chance to win. A third action keeps Move Review truthful ("X replaced O at row 2, col 3"), and reusing `findCompletingSquare` keeps the CPU's decisions consistent.
+**Other options:** remove Forced Delete entirely (a full board is always a draw); record the swap as a plain Delete (Move Review would be misleading); a separate `findWinningSwap` method.
+
+## D22: The CPU's Forced Delete swap is built only with F19
+**Decided:** A Forced Delete can only happen on an odd move (7, 13, 19…), and odd moves are always X. In Vs Computer the CPU is O unless F19 (choose X or O) is built. So Computer step 1, the swap from D21, is built and tested together with F19. If F19 is cut, step 1 is skipped. The player's swap (D21) is built now as part of F2.
+**Why:** Code that can never run is dead code (against the project rules) and one more thing to explain. Tying it to F19 keeps the project flexible: nothing is lost if F19 is cut, and the plan is ready if it's built.
+**Other options:** build step 1 now anyway, so it would sit unused until F19.
+
+## D23: No Forced Delete. A full board is always a draw (rolls back the swap in D21, replaces D6's Forced Delete and D22)
+**Decided:** The Forced Delete swap is removed. When the board is full with no winner, the game is a **Draw**, even if the next move would be a Choice Turn. There is no Forced Delete at all, so `Game.isForcedDelete()`, `Move.REPLACE`, the `R` save code, the "Board full: …" error, and Computer step 1 are all gone. D22 no longer applies, so F19 is just "choose X or O" again. The yellow Choice Turn board from D21 **stays**.
+**Why:** The swap made the game too easy: it handed X a free last chance to win. Going back to the old D6 Forced Delete doesn't help either. X deletes an O, O can only put it back on the same square, and the game is a draw two moves later with the same board. Calling it a draw right away gives the same result with less code, fewer rules to explain, and fewer tests.
+**Other options:** keep the swap (D21); go back to D6 exactly (two pointless moves, then a draw).
+
+## D24: Back to the D6 Forced Delete (replaces D23)
+**Decided:** As in D6: if the board is full on a Choice Turn, it's a **Forced Delete**. A message says the player must delete, and placing is blocked. The opponent can then only put a piece back on the emptied square, and the game ends in a draw on the next normal turn. The yellow Choice Turn board (D21) stays. D22 still applies: a Forced Delete only happens on X's turns, so the CPU's step 1 is built only with F19.
+**Why:** It shows clearly how the game's rules fit together. The player sees a Forced Delete happen instead of the game silently ending.
+**Future simplification (noted on purpose):** this Forced Delete always ends in the same board and a draw two moves later. To make the code smaller later, switch to D23: a full board is always a draw. That removes `Game.isForcedDelete()`, one error message, one check in `Game.place`, test 8's Forced Delete part, and CPU step 1.
+**Other options:** D23 (no Forced Delete); D21 (swap, too easy).
+
+## D25: Quick Restart (stretch goal F21)
+**Decided:** A Restart button on the Game tab replaces the Current Game with a fresh one: same names, same mode, empty board. The thrown-away game goes into **neither** History nor Unfinished Games, so it never counts in Totals. It asks "Restart this game? It won't be saved anywhere and won't count in Totals." first (same idea as D19). If the Current Game is already finished, it's already in History and stays there: Restart just starts a rematch. A resumed Unfinished Game that gets restarted is gone for good, and the confirm warns about that. Model: `GameManager.restartCurrentGame()`. Could priority, built after every Must and Should.
+**Why:** A quick do-over without cluttering History or Unfinished Games, or changing anyone's Totals.
+**Other options:** no confirm (one misclick loses a game); Restart that also saves the old game to Unfinished (that's what New Game already does).
+
+## D26: Prototype round-2 fixes: Choice Turn wording and an empty Clear Data
+**Decided:** On a Choice Turn the status bar says "PLAYERNAME's Choice Turn: place or delete · Move X" (e.g. "Sam's Choice Turn: place or delete · Move 7"). If both lists are empty and the player picks Clear Data → *Both*, it says "There's nothing to delete." instead of "Delete these games? (0 Unfinished; 0 Completed)…".
+**Why:** The name up front makes it obvious whose Choice Turn it is, which matters in Two Player mode where both players share one mouse. Asking to delete 0 games is confusing.
+**Other options:** the old wording "Choice Turn! Sam (X): place a piece or delete one of O's".

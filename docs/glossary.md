@@ -24,7 +24,7 @@ _Avoid_: seed (fine for explaining it, but use one name in code).
 **Line**: one of the 10 ways to win on the Board: 4 rows, 4 columns, 2 diagonals.
 _Avoid_: row (unless it's actually a row), path.
 
-**Forced Delete**: a Choice Turn where the Board is full, so the player has no empty square and must delete an opponent's piece. The game shows a message telling them so.
+**Forced Delete**: a Choice Turn where the Board is full, so the player has no empty square and must delete an opponent's piece. The game shows a message telling them so (D6, D24).
 _Avoid_: must-delete turn.
 
 **Threat**: a Line with 3 of one player's pieces and the 4th square empty. That player wins next placement unless stopped.

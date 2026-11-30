@@ -72,7 +72,7 @@ classDiagram
     MainWindow --> GameManager
     MainWindow *-- BoardPanel
     MainWindow ..> NewGameDialog : opens
-    MainWindow ..> HistoryWindow : opens
+    MainWindow *-- HistoryPanel : History tab
 ```
 
 ## Classes
@@ -146,12 +146,12 @@ The move number and whose turn it is are **calculated from `moves.size()`**, not
 | `getCurrentSymbol()` → `String` | `"X"` if the move number is odd, otherwise `"O"` |
 | `getCurrentPlayerName()` → `String` | name that goes with the current symbol |
 | `isChoiceTurn()` → `boolean` | move number ≥ 7 and `(moveNumber - 7) % 3 == 0` (D4) |
-| `isForcedDelete()` → `boolean` | Choice Turn **and** board full (D6) |
+| `isForcedDelete()` → `boolean` | Choice Turn **and** board full (D6, D24) |
 | `isOver()` → `boolean` | result is not `IN_PROGRESS` |
 | `isComputerTurn()` → `boolean` | Vs Computer mode and it's O's turn (D14) |
 | `play(row, col)` → `String` | **what a click does:** empty square → `place`, taken square → `delete`. Returns `""` or an error |
 | `place(row, col)` → `String` | checks: game not over, in bounds, not a Forced Delete, square empty. Then places, adds a Move, updates the result |
-| `delete(row, col)` → `String` | checks: game not over, is a Choice Turn, square has an **opponent** piece. Then removes, adds a Move, updates the result |
+| `delete(row, col)` → `String` | checks: game not over, is a Choice Turn, square has an **opponent** piece. Then removes it, adds a Move, updates the result |
 | `updateResult()` (private) | a winner → `X_WINS`/`O_WINS`. Board full and the next turn is not a Choice Turn → `DRAW` |
 | `hasPlayer(name)` → `boolean` | used by filters and totals |
 | getters: names, mode, result, `getBoard()`, `getMoves()` | |
@@ -173,7 +173,7 @@ Error messages (returned as Strings, D15): `"That square is taken."` ·
 | Method | Purpose |
 |---|---|
 | `ComputerPlayer()` constructor | |
-| `makeMove(Game game)` → `String` | runs steps 1–6 in order, plays the first that applies through `game.place`/`game.delete`, and returns what it did for the status bar, e.g. `"CPU deleted your piece at row 2, col 3"` |
+| `makeMove(Game game)` → `String` | runs steps 1–6 in order (step 1, Forced Delete, is built only with F19, D22), plays the first that applies through `game.place`/`game.delete`, and returns what it did for the status bar, e.g. `"CPU deleted your piece at row 2, col 3"` |
 | `findCompletingSquare(board, symbol)` → `int` | square that finishes a Threat for `symbol`, or -1 (step 2 with `"O"`, step 4 with `"X"`) |
 | `countThreats(board, symbol)` → `int` | number of Threats `symbol` has (step 3: 2+ means delete) |
 | `findMostCrucialPiece(board, symbol)` → `int` | the piece of `symbol` in the most of its Open Lines; first one found wins ties (steps 1, 3) |
@@ -224,6 +224,7 @@ Constant: `CPU_NAME = "CPU"`.
 | `resumeGame(int index)` → `String` | **Should (F18):** remove that game from `unfinishedGames`; Current Game (if it has moves) goes there; resumed game becomes current (D13) |
 | `filterByPlayer(list, name)` / `filterByMode(list, mode)` → `ArrayList<Game>` | new list of matching games (works on either list) |
 | `getTotals()` → `ArrayList<PlayerTotals>` | count from `historyCompletedGames` every time (never saved, so never double-counted) |
+| `restartCurrentGame()` | **Could (F21):** replaces the Current Game with a new Game with the same names and mode. The old game goes into **neither** list, so it never counts in Totals (D25) |
 | `clearCompletedGames()` / `clearUnfinishedGames()` | D16; never touches `currentGame` |
 | `setCurrentGame`, `addCompletedGame`, `addUnfinishedGame` | used only by `GameFileStore.load` |
 | getters for the current game and both lists | |
@@ -249,10 +250,10 @@ returning a new `ArrayList`, validation returning messages, `null` checks.
 | Class | Responsibility |
 |---|---|
 | `Main` | entry point: loads with `GameFileStore`, opens `MainWindow` |
-| `MainWindow` (extends `JFrame`) | holds the manager and store; New Game and History buttons; `saveAndRefresh()` after **every** change (autosave, D9) |
-| `BoardPanel` (extends `JPanel`) | 16 buttons + status bar. Click → `manager.playSquare`; then, if `isComputerTurn()`, → `manager.playComputerTurn()`. Shows any error text |
+| `MainWindow` (extends `JFrame`) | holds the manager and store; a `JTabbedPane` with two tabs, **Game** (`BoardPanel`) and **History** (`HistoryPanel`) (D18); `saveAndRefresh()` after **every** change (autosave, D9) |
+| `BoardPanel` (extends `JPanel`) | the Game tab: New Game button above the board (asks to confirm first, D19), and (F21) a Restart button (confirm, then `manager.restartCurrentGame()`, D25), 16 buttons + status bar. Click → `manager.playSquare`; then, if `isComputerTurn()`, → `manager.playComputerTurn()`. Choice Turn status: "Sam's Choice Turn: place or delete · Move 7" (D26). Errors show in red in the status bar for 8 seconds; the window title copies the status bar except for errors (D17). In Vs Computer a 1-second Swing Timer runs before `playComputerTurn()`, and board clicks are ignored while "CPU is thinking…" (D20) |
 | `NewGameDialog` (extends `JDialog`) | two name fields, mode choice, "?" rules button; calls `manager.startNewGame` and shows its error |
-| `HistoryWindow` (extends `JFrame`) | Completed and Unfinished lists, player/mode filters, totals, move review, Resume (F18), Clear Data with a confirm that names the count (D16): "Delete 5 completed games? Your Totals will reset & this can't be undone!" · "Delete 3 unfinished games? This can't be undone!" · "Delete these games? (3 Unfinished; 5 Completed) This can't be undone!" |
+| `HistoryPanel` (extends `JPanel`) | the History tab: a Completed / Unfinished switch (D18), player/mode filters, totals, move review, Resume (F18, then switches to the Game tab), Clear Data with a confirm that names the count (D16): "Delete 5 completed games? Your Totals will reset & this can't be undone!" · "Delete 3 unfinished games? This can't be undone!" · "Delete these games? (3 Unfinished; 5 Completed) This can't be undone!" · both lists empty → "There's nothing to delete." (D26) |
 
 ## Where the rules live
 | Rule | Class.method |
@@ -261,8 +262,8 @@ returning a new `ArrayList`, validation returning messages, `null` checks.
 | X first, then alternate | `Game.getCurrentSymbol` |
 | Choice Turn on 7, 10, 13… | `Game.isChoiceTurn` |
 | Delete only on a Choice Turn, only an opponent piece | `Game.delete` |
-| Forced Delete: must delete when the board is full on a Choice Turn | `Game.isForcedDelete`, `Game.place` |
 | 4 in a Line wins | `Board.findWinner`, called by `Game.updateResult` |
+| Forced Delete: must delete when the board is full on a Choice Turn | `Game.isForcedDelete`, `Game.place` |
 | Draw = board full on a normal turn | `Game.updateResult` |
 | No moves after the game ends | `Game.place`, `Game.delete` |
 | Computer's 6 checks in order | `ComputerPlayer.makeMove` |
@@ -291,6 +292,6 @@ Line 1: Sam (X) wins with the top row on move 7. Line 2: on move 7 (a Choice Tur
 ## Tests planned (model rules only)
 `BoardTest`: a win on a row, a column, and each diagonal; `isFull`.
 `GameTest`: taken square; Choice Turn timing; deleting your own piece; deleting on a normal turn; Forced Delete; draw.
-`ComputerPlayerTest`: takes the win; blocks; deletes the Most Crucial Piece on a fork; Forced Delete.
+`ComputerPlayerTest`: takes the win; blocks; deletes the Most Crucial Piece on a fork; (with F19) Forced Delete.
 `GameManagerTest`: name rules; mid-game New Game → unfinished; finished game counted once; totals W/L/D; clear keeps the Current Game.
 `GameFileStoreTest`: save → load round trip gives the same lists and boards.

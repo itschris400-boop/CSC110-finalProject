@@ -66,3 +66,33 @@ You'll use these in your write-up and slides. Template:
   doorway for changes, which is what makes sure each finished game is counted once. Moving a game
   between lists (not copying it) keeps it in one place.
 - **Next:** /ui-prototype.
+
+## 2026-11-30 — UI prototype
+- **Goal:** Build a clickable HTML prototype, click through it, and write docs/04-ui-prototype.md.
+- **What I asked for:** A prototype of all screens, then several rounds of changes as I played it.
+- **How I steered / corrected Claude:**
+  - I chose errors in red in the status bar for 8 seconds, with the window title copying the status bar
+    (but not errors). (D17)
+  - Claude recommended a separate History window. I chose a tab instead and asked Claude to grill me on
+    why it recommended something else. Claude admitted it was mostly because the class design already
+    said HistoryWindow. (D18)
+  - I wrote my own New Game confirm messages. (D19)
+  - I picked a 1-second CPU "thinking" pause, asked whether it broke the project rules, and added test 19
+    (clicking during the pause). (D20)
+  - I asked Claude to explain "status bar" and "What I changed" in CSC110 terms, and what F and D numbers mean.
+  - I tried a Forced Delete swap (D21), then rolled it back because it made the game too easy. Claude
+    recommended removing Forced Delete completely (D23); I chose to keep the original D6 version because it
+    shows the rules more clearly, and had Claude note it's redundant in case I want less code later. (D24)
+  - Claude found that only X can ever get a Forced Delete, so I agreed the CPU's part is built only with
+    F19, to avoid dead code. (D22)
+  - I added the yellow Choice Turn board and a Quick Restart stretch goal (F21, D25).
+  - I saved PROTO1, PROTO2, and PROTO3 to GitHub for safe keeping.
+  - I caught that test 20's "same names" was unclear, that Clear Data → Both said "Delete 0 games", and
+    noticed the demo story list didn't match the file (Claude had shortened it in chat). I changed
+    the Choice Turn message to "PLAYERNAME's Choice Turn: place or delete · Move X". (D26)
+  - I reported deleting my own piece in Two Player mode. Claude tested it and couldn't reproduce it;
+    likely I clicked on the other player's Choice Turn (move 10).
+- **What I learned:** A prototype is a cheap place to change my mind. Some rules sound good but make the game
+  too easy. Counting pieces shows only X can ever get a Forced Delete. And I learned how to win my own game,
+  which helps for the demo.
+- **Next:** /build-feature (Board, Move, Game + the first Swing window).
