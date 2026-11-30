@@ -1,0 +1,337 @@
+<!doctype html>
+<!-- PROTO1, unfinished not for submission. Kept for history; the current prototype is index.html. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tic-Tac-No</title>
+<!-- THROWAWAY PROTOTYPE: not Java, not graded as code. The real app is Swing. -->
+<style>
+  body { font-family: -apple-system, Segoe UI, sans-serif; background: #d9dde3; margin: 0; padding: 24px; color: #222; }
+  .window { width: 780px; margin: 0 auto; background: #f2f2f2; border: 1px solid #888; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.25); overflow: hidden; }
+  .titlebar { background: linear-gradient(#e8e8e8,#cfcfcf); padding: 6px 10px; font-size: 13px; border-bottom: 1px solid #999; display: flex; gap: 8px; align-items: center; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .titletext { flex: 1; text-align: center; font-weight: 600; }
+  .tabs { display: flex; gap: 2px; padding: 8px 10px 0; border-bottom: 1px solid #aaa; }
+  .tab { padding: 6px 18px; border: 1px solid #aaa; border-bottom: none; background: #ddd; border-radius: 5px 5px 0 0; cursor: pointer; font-size: 14px; }
+  .tab.on { background: #f2f2f2; font-weight: 600; position: relative; top: 1px; }
+  .page { padding: 14px; min-height: 470px; }
+  .hidden { display: none !important; }
+  button { font-size: 13px; padding: 5px 12px; cursor: pointer; }
+  .board { display: grid; grid-template-columns: repeat(4, 80px); gap: 6px; margin: 14px auto; width: max-content; }
+  .sq { width: 80px; height: 80px; font-size: 36px; font-weight: 700; background: #fff; border: 1px solid #999; border-radius: 4px; }
+  .sq.X { color: #1f5fbf; } .sq.O { color: #c0392b; }
+  .sq.win { background: #fff3a6; border: 2px solid #d4a300; }
+  .status { border: 1px solid #aaa; background: #fafafa; padding: 8px 10px; font-size: 15px; min-height: 20px; }
+  .status.error { color: #c00; font-weight: 600; }
+  .note { font-size: 12px; color: #777; margin-top: 4px; min-height: 15px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; background: #fff; }
+  th, td { border: 1px solid #bbb; padding: 4px 6px; text-align: left; }
+  th { background: #e4e4e4; }
+  tr.sel td { background: #cfe3ff; }
+  tbody tr { cursor: pointer; }
+  .row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 13px; }
+  .cols { display: flex; gap: 12px; } .cols > div { flex: 1; }
+  .box { border: 1px solid #aaa; background: #fff; height: 150px; overflow-y: auto; font-size: 13px; padding: 4px 6px; }
+  h3 { font-size: 13px; margin: 10px 0 4px; }
+  .modalbg { position: fixed; inset: 0; background: rgba(0,0,0,.3); display: flex; align-items: center; justify-content: center; }
+  .modal { background: #f2f2f2; border: 1px solid #777; border-radius: 6px; padding: 16px; width: 400px; box-shadow: 0 6px 20px rgba(0,0,0,.35); font-size: 14px; }
+  .modal .btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+  .modal label { display: block; margin-top: 8px; }
+  .modal input[type=text] { width: 95%; padding: 4px; }
+  .err { color: #c00; font-size: 13px; min-height: 17px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="titlebar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="titletext" id="titletext">Tic-Tac-No</span></div>
+  <div class="tabs"><div class="tab on" id="tabGame" onclick="showTab('game')">Game</div><div class="tab" id="tabHistory" onclick="showTab('history')">History</div></div>
+
+  <div class="page" id="pageGame">
+    <button onclick="newGameClicked()">New Game</button>
+    <div class="board" id="board"></div>
+    <div class="status" id="status"></div>
+    <div class="note" id="note"></div>
+  </div>
+
+  <div class="page hidden" id="pageHistory">
+    <div class="row">
+      <label><input type="radio" name="view" value="completed" checked onchange="setView(this.value)"> Completed</label>
+      <label><input type="radio" name="view" value="unfinished" onchange="setView(this.value)"> Unfinished</label>
+      &nbsp; Player: <select id="fPlayer" onchange="renderHistory()"></select>
+      Mode: <select id="fMode" onchange="renderHistory()"><option>All</option><option>Two Player</option><option>Vs Computer</option></select>
+      <span style="flex:1"></span>
+      <button id="resumeBtn" onclick="resumeClicked()">Resume</button>
+      <button onclick="clearClicked()">Clear Data</button>
+    </div>
+    <table><thead><tr><th>#</th><th>X</th><th>O</th><th>Mode</th><th>Result</th><th>Moves</th></tr></thead><tbody id="gameRows"></tbody></table>
+    <div class="cols">
+      <div><h3>Move Review (selected game)</h3><div class="box" id="review"></div></div>
+      <div><h3>Totals (completed games only)</h3><div class="box" style="padding:0"><table><thead><tr><th>Name</th><th>W</th><th>L</th><th>D</th></tr></thead><tbody id="totals"></tbody></table></div></div>
+    </div>
+  </div>
+</div>
+<div id="modalArea"></div>
+
+<script>
+// ---------- MODEL (will become Board, Game, ComputerPlayer, GameManager in Java) ----------
+const LINES = [];
+for (let r = 0; r < 4; r++) LINES.push([r*4, r*4+1, r*4+2, r*4+3]);   // lines 0-3: rows
+for (let c = 0; c < 4; c++) LINES.push([c, c+4, c+8, c+12]);          // lines 4-7: columns
+LINES.push([0, 5, 10, 15]); LINES.push([3, 6, 9, 12]);                // lines 8-9: diagonals
+const IN_PROGRESS = "In Progress";
+
+function newGame(x, o, mode) { return { x: x, o: o, mode: mode, sq: Array(16).fill(""), moves: [], result: IN_PROGRESS, winLine: -1 }; }
+function moveNum(g) { return g.moves.length + 1; }
+function sym(g) { return moveNum(g) % 2 === 1 ? "X" : "O"; }
+function other(s) { return s === "X" ? "O" : "X"; }
+function nameOf(g, s) { return s === "X" ? g.x : g.o; }
+function isChoice(g) { const n = moveNum(g); return n >= 7 && (n - 7) % 3 === 0; }
+function isFull(g) { return g.sq.indexOf("") === -1; }
+function isForced(g) { return isChoice(g) && isFull(g); }
+function isOver(g) { return g.result !== IN_PROGRESS; }
+function isCpuTurn(g) { return g.mode === "Vs Computer" && sym(g) === "O" && !isOver(g); }
+function rc(i) { return "row " + (Math.floor(i / 4) + 1) + ", col " + (i % 4 + 1); }
+
+function place(g, i) {
+  if (isOver(g)) return "The game is over.";
+  if (isForced(g)) return "Board full: you must delete one of your opponent's pieces.";
+  if (g.sq[i] !== "") return "That square is taken.";
+  g.sq[i] = sym(g); g.moves.push({ n: moveNum(g), s: sym(g), a: "Place", i: i }); updateResult(g); return "";
+}
+function del(g, i) {
+  if (isOver(g)) return "The game is over.";
+  if (!isChoice(g)) return "You can only delete on a Choice Turn (moves 7, 10, 13...).";
+  if (g.sq[i] !== other(sym(g))) return "You can only delete your opponent's pieces.";
+  g.moves.push({ n: moveNum(g), s: sym(g), a: "Delete", i: i }); g.sq[i] = ""; updateResult(g); return "";
+}
+function play(g, i) {   // what a click does: empty -> place, taken -> delete
+  if (g.sq[i] === "") return place(g, i);
+  if (!isChoice(g) && g.sq[i] === sym(g)) return "That square is taken.";
+  return del(g, i);
+}
+function updateResult(g) {
+  for (let L = 0; L < 10; L++) {
+    const s = g.sq[LINES[L][0]];
+    if (s !== "" && LINES[L].every(k => g.sq[k] === s)) { g.result = s + " Wins"; g.winLine = L; return; }
+  }
+  if (isFull(g) && !isChoice(g)) g.result = "Draw";
+}
+function moveText(m) { return "Move " + m.n + ": " + m.s + (m.a === "Place" ? " placed " : " deleted ") + rc(m.i); }
+function resultText(g) {
+  if (g.result === "Draw") return "Draw";
+  if (g.result === IN_PROGRESS) return "In Progress";
+  const s = g.result[0]; return nameOf(g, s) + " (" + s + ") wins";
+}
+function build(x, o, mode, list) {   // like GameFileStore: rebuild a game by replaying its moves
+  const g = newGame(x, o, mode);
+  for (const m of list) { if (m[0] === "P") place(g, m[1]); else del(g, m[1]); }
+  return g;
+}
+
+// ComputerPlayer: D7 steps in order
+function count(g, L, s) { return LINES[L].filter(k => g.sq[k] === s).length; }
+function threatSquare(g, s) {
+  for (let L = 0; L < 10; L++) if (count(g, L, s) === 3 && count(g, L, "") === 1) return LINES[L].find(k => g.sq[k] === "");
+  return -1;
+}
+function countThreats(g, s) { let t = 0; for (let L = 0; L < 10; L++) if (count(g, L, s) === 3 && count(g, L, "") === 1) t++; return t; }
+function mostCrucial(g, s) {
+  let best = -1, bestCount = -1;
+  for (let i = 0; i < 16; i++) {
+    if (g.sq[i] !== s) continue;
+    let c = 0; for (let L = 0; L < 10; L++) if (LINES[L].includes(i) && count(g, L, other(s)) === 0) c++;
+    if (c > bestCount) { best = i; bestCount = c; }
+  }
+  return best;
+}
+function extendSquare(g, s) {
+  let best = -1, bestCount = 0;
+  for (let L = 0; L < 10; L++) {
+    if (count(g, L, other(s)) > 0 || count(g, L, "") === 0) continue;
+    if (count(g, L, s) > bestCount) { bestCount = count(g, L, s); best = LINES[L].find(k => g.sq[k] === ""); }
+  }
+  return best;
+}
+function cpuMove(g) {
+  if (isForced(g)) { const i = mostCrucial(g, "X"); del(g, i); return "CPU had to delete: it deleted your piece at " + rc(i) + "."; }
+  let i = threatSquare(g, "O"); if (i >= 0) { place(g, i); return "CPU placed at " + rc(i) + "."; }
+  if (isChoice(g) && countThreats(g, "X") >= 2) { i = mostCrucial(g, "X"); del(g, i); return "CPU deleted your piece at " + rc(i) + "."; }
+  i = threatSquare(g, "X"); if (i >= 0) { place(g, i); return "CPU blocked you at " + rc(i) + "."; }
+  i = extendSquare(g, "O");
+  if (i < 0) { const empty = []; for (let k = 0; k < 16; k++) if (g.sq[k] === "") empty.push(k); i = empty[Math.floor(Math.random() * empty.length)]; }
+  place(g, i); return "CPU placed at " + rc(i) + ".";
+}
+
+// GameManager data: fake sample games (like data/tictacno-save.txt)
+const completed = [
+  build("Sam", "Alex", "Two Player", [["P",0],["P",4],["P",1],["P",5],["P",2],["P",6],["P",3]]),
+  build("Alex", "Jo", "Two Player", [["P",1],["P",4],["P",2],["P",8],["P",15],["P",12],["D",12],["P",12],["P",5],["P",0]]),
+  build("Sam", "CPU", "Vs Computer", [["P",0],["P",5],["P",12],["P",6],["P",8],["P",7],["P",4]]),
+  build("Jo", "Sam", "Two Player", [["P",0],["P",1],["P",2],["P",3],["P",4],["P",5],["P",6],["P",7],["P",9],["P",8],["P",11],["P",10],["P",13],["P",12],["P",15],["P",14]]),
+  build("Jo", "CPU", "Vs Computer", [["P",0],["P",5],["P",1],["P",6],["P",15],["P",7],["D",7],["P",4],["P",2],["P",7]])
+];
+const unfinished = [
+  build("Alex", "Jo", "Two Player", [["P",0],["P",15],["P",5],["P",14],["P",10],["P",13],["D",13]]),
+  build("Jo", "CPU", "Vs Computer", [["P",6],["P",0],["P",9]])
+];
+let current = build("Sam", "CPU", "Vs Computer", [["P",0],["P",5],["P",1]]);   // saved on the CPU's turn
+
+// ---------- UI (will become MainWindow, BoardPanel, NewGameDialog, HistoryPanel) ----------
+let thinking = false, cpuTimer = null, errorTimer = null, errorMsg = "", cpuNote = "";
+let view = "completed", selected = null;
+
+function turnText(g) {
+  if (g === null) return "Click New Game to start.";
+  const s = sym(g), n = nameOf(g, s), o = other(s);
+  if (isOver(g)) return g.result === "Draw" ? "Draw! The board is full." : nameOf(g, g.result[0]) + " (" + g.result[0] + ") wins!";
+  if (thinking) return "CPU is thinking…";
+  if (isForced(g)) return "Board full: " + n + " (" + s + ") must delete one of " + o + "'s pieces · Move " + moveNum(g);
+  if (isChoice(g)) return "Choice Turn! " + n + " (" + s + "): place a piece or delete one of " + o + "'s · Move " + moveNum(g);
+  return n + "'s turn (" + s + ") · Move " + moveNum(g);
+}
+function render() {
+  const b = document.getElementById("board"); b.innerHTML = "";
+  for (let i = 0; i < 16; i++) {
+    const btn = document.createElement("button");
+    const v = current ? current.sq[i] : "";
+    btn.className = "sq " + v + (current && current.winLine >= 0 && LINES[current.winLine].includes(i) ? " win" : "");
+    btn.textContent = v; btn.onclick = () => squareClicked(i); b.appendChild(btn);
+  }
+  const normal = (cpuNote && !thinking ? cpuNote + " " : "") + turnText(current);
+  const st = document.getElementById("status");
+  st.textContent = errorMsg || normal; st.className = "status" + (errorMsg ? " error" : "");
+  document.title = "Tic-Tac-No · " + normal;                      // title copies the status bar, never the error (D17)
+  document.getElementById("titletext").textContent = document.title;
+}
+function showError(msg) {
+  errorMsg = msg; render(); clearTimeout(errorTimer);
+  errorTimer = setTimeout(() => { errorMsg = ""; render(); }, 8000);   // errors last 8 seconds (D17)
+}
+function autosaved() { document.getElementById("note").textContent = "Autosaved (not really, it's a prototype) · " + new Date().toLocaleTimeString(); }
+function squareClicked(i) {
+  if (current === null || thinking) return;                         // clicks do nothing while the CPU thinks (D20)
+  const e = play(current, i);
+  if (e !== "") { showError(e); return; }
+  errorMsg = ""; cpuNote = ""; recordIfFinished(); autosaved(); render(); startCpuIfNeeded();
+}
+function startCpuIfNeeded() {
+  if (current === null || !isCpuTurn(current)) return;
+  thinking = true; render();
+  const g = current;
+  cpuTimer = setTimeout(() => {                                     // 1-second "thinking" pause (D20)
+    thinking = false; if (g !== current) return;
+    cpuNote = cpuMove(g); recordIfFinished(); autosaved(); render(); renderHistory();
+  }, 1000);
+}
+function stopCpu() { clearTimeout(cpuTimer); thinking = false; }
+function recordIfFinished() { if (current && isOver(current) && !completed.includes(current)) completed.push(current); }
+function inProgress() { return current !== null && current.moves.length > 0 && !isOver(current); }
+
+// --- dialogs (like JOptionPane / JDialog) ---
+function modal(html) { document.getElementById("modalArea").innerHTML = '<div class="modalbg"><div class="modal">' + html + '</div></div>'; }
+function closeModal() { document.getElementById("modalArea").innerHTML = ""; }
+function ask(msg, buttons) {
+  modal("<div>" + msg + "</div><div class='btns' id='askBtns'></div>");
+  for (const bt of buttons) {
+    const el = document.createElement("button"); el.textContent = bt[0];
+    el.onclick = () => { closeModal(); if (bt[1]) bt[1](); }; document.getElementById("askBtns").appendChild(el);
+  }
+}
+function newGameClicked() {   // D19
+  const msg = inProgress() ? "Are you sure? Current game will be saved to unfinished games." : "Create new game?";
+  ask(msg, [["Yes", openNewGameDialog], ["No", null]]);
+}
+function openNewGameDialog() {
+  modal("<b>New Game</b>" +
+    "<label><input type='radio' name='mode' value='Two Player' checked onchange='modeChanged()'> Two Player &nbsp; <input type='radio' name='mode' value='Vs Computer' onchange='modeChanged()'> Vs Computer</label>" +
+    "<label>X name (moves first): <input type='text' id='xName'></label>" +
+    "<label>O name: <input type='text' id='oName'></label>" +
+    "<div class='err' id='ngErr'></div>" +
+    "<div class='btns'><button onclick='nameRules()'>?</button><span style='flex:1'></span><button onclick='closeModal()'>Cancel</button><button onclick='startClicked()'>Start</button></div>");
+}
+function modeChanged() {
+  const vs = document.querySelector("input[name=mode]:checked").value === "Vs Computer";
+  const o = document.getElementById("oName"); o.disabled = vs; o.value = vs ? "CPU" : "";
+}
+function nameRules() {
+  document.getElementById("ngErr").innerHTML = "<span style='color:#333'>Name rules: not blank · the two names must be different · \"CPU\" only in Vs Computer · no | character.</span>";
+}
+function validateNames(x, o, mode) {   // GameManager.validateNames (D8)
+  if (x === "" || o === "") return "Names can't be blank.";
+  if (x.toLowerCase() === o.toLowerCase()) return "The two names must be different.";
+  if (mode === "Two Player" && (x.toUpperCase() === "CPU" || o.toUpperCase() === "CPU")) return "\"CPU\" is only for the computer in Vs Computer mode.";
+  if (mode === "Vs Computer" && x.toUpperCase() === "CPU") return "\"CPU\" is only for the computer in Vs Computer mode.";
+  if (x.includes("|") || o.includes("|")) return "Names can't contain the | character.";
+  return "";
+}
+function startClicked() {
+  const mode = document.querySelector("input[name=mode]:checked").value;
+  const x = document.getElementById("xName").value.trim(), o = document.getElementById("oName").value.trim();
+  const e = validateNames(x, o, mode);
+  if (e !== "") { document.getElementById("ngErr").textContent = e; return; }
+  stopCpu(); if (inProgress()) unfinished.push(current);
+  current = newGame(x, o, mode); errorMsg = ""; cpuNote = ""; closeModal(); autosaved(); render();
+}
+
+// --- History tab ---
+function showTab(t) {
+  document.getElementById("pageGame").classList.toggle("hidden", t !== "game");
+  document.getElementById("pageHistory").classList.toggle("hidden", t !== "history");
+  document.getElementById("tabGame").classList.toggle("on", t === "game");
+  document.getElementById("tabHistory").classList.toggle("on", t === "history");
+  if (t === "history") { selected = null; renderHistory(); }       // reloads every time it's opened (D18)
+}
+function setView(v) { view = v; selected = null; renderHistory(); }
+function renderHistory() {
+  const fp = document.getElementById("fPlayer"), keep = fp.value || "All", names = [];
+  for (const g of completed.concat(unfinished)) for (const n of [g.x, g.o]) if (!names.includes(n)) names.push(n);
+  fp.innerHTML = "<option>All</option>" + names.map(n => "<option>" + n + "</option>").join(""); fp.value = names.includes(keep) ? keep : "All";
+  const fm = document.getElementById("fMode").value;
+  const list = view === "completed" ? completed : unfinished;
+  const rows = document.getElementById("gameRows"); rows.innerHTML = "";
+  list.forEach((g, k) => {
+    if (fp.value !== "All" && g.x !== fp.value && g.o !== fp.value) return;
+    if (fm !== "All" && g.mode !== fm) return;
+    const tr = document.createElement("tr"); if (g === selected) tr.className = "sel";
+    tr.innerHTML = "<td>" + (k + 1) + "</td><td>" + g.x + "</td><td>" + g.o + "</td><td>" + g.mode + "</td><td>" + resultText(g) + "</td><td>" + g.moves.length + "</td>";
+    tr.onclick = () => { selected = g; renderHistory(); }; rows.appendChild(tr);
+  });
+  if (rows.children.length === 0) rows.innerHTML = "<tr><td colspan='6'>No games match.</td></tr>";
+  document.getElementById("review").innerHTML = selected ? selected.moves.map(m => "<div>" + moveText(m) + "</div>").join("") : "Click a game to see its moves.";
+  const resume = document.getElementById("resumeBtn");
+  resume.classList.toggle("hidden", view !== "unfinished"); resume.disabled = selected === null;
+  renderTotals();
+}
+function renderTotals() {   // GameManager.getTotals: counted fresh from completed games
+  const t = [];
+  function row(n) { let r = t.find(x => x.n === n); if (!r) { r = { n: n, w: 0, l: 0, d: 0 }; t.push(r); } return r; }
+  for (const g of completed) {
+    if (g.result === "Draw") { row(g.x).d++; row(g.o).d++; }
+    else if (g.result === "X Wins") { row(g.x).w++; row(g.o).l++; }
+    else { row(g.o).w++; row(g.x).l++; }
+  }
+  document.getElementById("totals").innerHTML = t.length ? t.map(r => "<tr><td>" + r.n + "</td><td>" + r.w + "</td><td>" + r.l + "</td><td>" + r.d + "</td></tr>").join("") : "<tr><td colspan='4'>No completed games.</td></tr>";
+}
+function resumeClicked() {   // GameManager.resumeGame (D12, D13)
+  if (selected === null) return;
+  stopCpu(); unfinished.splice(unfinished.indexOf(selected), 1);
+  if (inProgress()) unfinished.push(current);
+  current = selected; selected = null; errorMsg = ""; cpuNote = "";
+  autosaved(); showTab("game"); render(); startCpuIfNeeded();
+}
+function clearClicked() {   // D16
+  const c = completed.length, u = unfinished.length;
+  function doClear(which) { if (which !== "u") completed.length = 0; if (which !== "c") unfinished.length = 0; selected = null; autosaved(); renderHistory(); }
+  ask("What do you want to delete? (The current game is never deleted.)", [
+    ["Completed games", () => c === 0 ? ask("There are no completed games to delete.", [["OK", null]]) : ask("Delete " + c + " completed games? Your Totals will reset & this can't be undone!", [["Delete", () => doClear("c")], ["Cancel", null]])],
+    ["Unfinished games", () => u === 0 ? ask("There are no unfinished games to delete.", [["OK", null]]) : ask("Delete " + u + " unfinished games? This can't be undone!", [["Delete", () => doClear("u")], ["Cancel", null]])],
+    ["Both", () => ask("Delete these games? (" + u + " Unfinished; " + c + " Completed) This can't be undone!", [["Delete", () => doClear("both")], ["Cancel", null]])],
+    ["Cancel", null]
+  ]);
+}
+
+render(); startCpuIfNeeded();   // the sample save is on the CPU's turn, so the CPU moves after 1 second (D20)
+</script>
+</body>
+</html>
