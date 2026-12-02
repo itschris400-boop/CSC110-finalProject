@@ -118,3 +118,18 @@ You'll use these in your write-up and slides. Template:
   belongs to the class, so I reach it with JFrame.EXIT_ON_CLOSE, like Board.SIZE.
 - **Next:** /build-feature for Game (turn order, taken square, Choice Turn, delete, Forced Delete,
   win/draw).
+
+## 2026-12-02 — Game class + first Swing window (F1)
+- **Goal:** Build Game (turn order, taken square, win, draw, lock after the game ends) and the first
+  real window: a 4×4 board and a status bar in Two Player mode.
+- **What I asked for:** /build-feature. I said "go" on the plan to leave Choice Turns and deletes for F2,
+  and asked to confirm that we build features little by little.
+- **How I steered / corrected Claude:**
+  - I changed the error display from 8 seconds to 4 seconds (D27, replacing part of D17).
+  - I asked Claude to launch the app and repeat the manual tests, then ran it myself and reported
+    all 3 passing, plus that the board locks after a draw too.
+- **What I learned:** Game doesn't store whose turn it is. The move number is moves.size() + 1, and
+  odd = X, even = O, so the turn can't get out of step with the board. A test should fail first
+  (with a stub) to prove it checks something real. Changing a decision means a new line in decisions.md.
+- **Next:** /build-feature F2 Choice Turns (yellow board, place-or-delete on 7, 10, 13…, Forced Delete,
+  real draw rule + draw test).

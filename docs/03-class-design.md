@@ -247,11 +247,14 @@ returning a new `ArrayList`, validation returning messages, `null` checks.
 `try/catch` are marked `// BEYOND CSC110:`.
 
 ### UI classes (Swing — all marked `// BEYOND CSC110:`)
+> **Build status (F1):** until `GameManager` exists, `MainWindow` creates one Two Player `Game` ("Player X" / "Player O")
+> and `BoardPanel` calls `game.place` directly. That switches to `manager.playSquare` when `GameManager` is built.
+
 | Class | Responsibility |
 |---|---|
 | `Main` | entry point: loads with `GameFileStore`, opens `MainWindow` |
 | `MainWindow` (extends `JFrame`) | holds the manager and store; a `JTabbedPane` with two tabs, **Game** (`BoardPanel`) and **History** (`HistoryPanel`) (D18); `saveAndRefresh()` after **every** change (autosave, D9) |
-| `BoardPanel` (extends `JPanel`) | the Game tab: New Game button above the board (asks to confirm first, D19), and (F21) a Restart button (confirm, then `manager.restartCurrentGame()`, D25), 16 buttons + status bar. Click → `manager.playSquare`; then, if `isComputerTurn()`, → `manager.playComputerTurn()`. Choice Turn status: "Sam's Choice Turn: place or delete · Move 7" (D26). Errors show in red in the status bar for 8 seconds; the window title copies the status bar except for errors (D17). In Vs Computer a 1-second Swing Timer runs before `playComputerTurn()`, and board clicks are ignored while "CPU is thinking…" (D20) |
+| `BoardPanel` (extends `JPanel`) | the Game tab: New Game button above the board (asks to confirm first, D19), and (F21) a Restart button (confirm, then `manager.restartCurrentGame()`, D25), 16 buttons + status bar. Click → `manager.playSquare`; then, if `isComputerTurn()`, → `manager.playComputerTurn()`. Choice Turn status: "Sam's Choice Turn: place or delete · Move 7" (D26). Errors show in red in the status bar for 4 seconds (D27); the window title copies the status bar except for errors (D17). In Vs Computer a 1-second Swing Timer runs before `playComputerTurn()`, and board clicks are ignored while "CPU is thinking…" (D20) |
 | `NewGameDialog` (extends `JDialog`) | two name fields, mode choice, "?" rules button; calls `manager.startNewGame` and shows its error |
 | `HistoryPanel` (extends `JPanel`) | the History tab: a Completed / Unfinished switch (D18), player/mode filters, totals, move review, Resume (F18, then switches to the Game tab), Clear Data with a confirm that names the count (D16): "Delete 5 completed games? Your Totals will reset & this can't be undone!" · "Delete 3 unfinished games? This can't be undone!" · "Delete these games? (3 Unfinished; 5 Completed) This can't be undone!" · both lists empty → "There's nothing to delete." (D26) |
 

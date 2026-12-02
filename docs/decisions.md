@@ -142,3 +142,8 @@ Newest at the bottom. Template:
 **Decided:** On a Choice Turn the status bar says "PLAYERNAME's Choice Turn: place or delete · Move X" (e.g. "Sam's Choice Turn: place or delete · Move 7"). If both lists are empty and the player picks Clear Data → *Both*, it says "There's nothing to delete." instead of "Delete these games? (0 Unfinished; 0 Completed)…".
 **Why:** The name up front makes it obvious whose Choice Turn it is, which matters in Two Player mode where both players share one mouse. Asking to delete 0 games is confusing.
 **Other options:** the old wording "Choice Turn! Sam (X): place a piece or delete one of O's".
+
+## D27: Errors show for 4 seconds, not 8
+**Decided:** Red error messages stay in the status bar for 4 seconds, then the normal turn message comes back. This replaces the "8 seconds" in D17; the rest of D17 is unchanged.
+**Why:** The student asked for a shorter error display while building F1.
+**Other options:** keep 8 seconds (D17).

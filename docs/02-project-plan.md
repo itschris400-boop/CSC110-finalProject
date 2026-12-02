@@ -33,7 +33,7 @@
 
 ## Features by priority
 ### Must (needed for requirements)
-- [ ] F1 Board & rules: place on empty squares, alternate X/O, detect 4-in-a-line wins, detect draws
+- [x] F1 Board & rules: place on empty squares, alternate X/O, detect 4-in-a-line wins, detect draws
 - [ ] F2 Choice Turns: place-or-delete on move 7, 10, 13…; Forced Delete when the board is full; the board turns light yellow on a Choice Turn
 - [ ] F3 Status bar: whose turn, move number, "Choice Turn!", Forced Delete message, result, what the CPU just did
 - [ ] F4 Two Player mode with two names
@@ -81,9 +81,9 @@
 ## Manual test checklist
 | # | Do this | Expect this | Pass? |
 |---|---|---|---|
-| 1 | New Two Player game; X clicks a square, then O clicks a square | Pieces alternate X, O; status shows whose turn it is | ☐ |
-| 2 | Click a square that's already taken | Message "That square is taken"; still the same player's turn | ☐ |
-| 3 | Get 4 X's in a column (then repeat with a diagonal) | "X wins!"; board stops accepting moves | ☐ |
+| 1 | New Two Player game; X clicks a square, then O clicks a square | Pieces alternate X, O; status shows whose turn it is | ☑ |
+| 2 | Click a square that's already taken | Message "That square is taken"; still the same player's turn | ☑ |
+| 3 | Get 4 X's in a column (then repeat with a diagonal) | "X wins!"; board stops accepting moves | ☑ |
 | 4 | Play to move 7 | Board turns yellow; status says "Sam's Choice Turn: place or delete · Move 7"; deleting an O works | ☐ |
 | 5 | On a Choice Turn, try to delete your own piece | Message "You can only delete your opponent's pieces" | ☐ |
 | 6 | Try to delete on a normal turn (e.g. move 8) | Not allowed; message explains it isn't a Choice Turn | ☐ |
