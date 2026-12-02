@@ -145,20 +145,21 @@ The move number and whose turn it is are **calculated from `moves.size()`**, not
 | `getMoveNumber()` → `int` | `moves.size() + 1` |
 | `getCurrentSymbol()` → `String` | `"X"` if the move number is odd, otherwise `"O"` |
 | `getCurrentPlayerName()` → `String` | name that goes with the current symbol |
+| `getOpponentSymbol()` → `String` | the other symbol (used by `delete`) |
 | `isChoiceTurn()` → `boolean` | move number ≥ 7 and `(moveNumber - 7) % 3 == 0` (D4) |
 | `isForcedDelete()` → `boolean` | Choice Turn **and** board full (D6, D24) |
 | `isOver()` → `boolean` | result is not `IN_PROGRESS` |
 | `isComputerTurn()` → `boolean` | Vs Computer mode and it's O's turn (D14) |
 | `play(row, col)` → `String` | **what a click does:** empty square → `place`, taken square → `delete`. Returns `""` or an error |
 | `place(row, col)` → `String` | checks: game not over, in bounds, not a Forced Delete, square empty. Then places, adds a Move, updates the result |
-| `delete(row, col)` → `String` | checks: game not over, is a Choice Turn, square has an **opponent** piece. Then removes it, adds a Move, updates the result |
+| `delete(row, col)` → `String` | checks: game not over, in bounds, is a Choice Turn, square not empty, square has an **opponent** piece. Then removes it, adds a Move, updates the result |
 | `updateResult()` (private) | a winner → `X_WINS`/`O_WINS`. Board full and the next turn is not a Choice Turn → `DRAW` |
 | `hasPlayer(name)` → `boolean` | used by filters and totals |
 | getters: names, mode, result, `getBoard()`, `getMoves()` | |
 
 Error messages (returned as Strings, D15): `"That square is taken."` ·
 `"You can only delete on a Choice Turn (moves 7, 10, 13...)."` · `"You can only delete your opponent's pieces."` ·
-`"Board full: you must delete one of your opponent's pieces."` · `"The game is over."`
+`"Board full: you must delete one of your opponent's pieces."` · `"There is no piece there to delete."` · `"The game is over."`
 
 **CSC110 concepts shown:** object holding other objects (`Board`, `ArrayList<Move>`), methods returning
 `String`/`boolean`, `if/else` validation, `%`, `String` constants, private helper method.
@@ -248,7 +249,7 @@ returning a new `ArrayList`, validation returning messages, `null` checks.
 
 ### UI classes (Swing — all marked `// BEYOND CSC110:`)
 > **Build status (F1):** until `GameManager` exists, `MainWindow` creates one Two Player `Game` ("Player X" / "Player O")
-> and `BoardPanel` calls `game.place` directly. That switches to `manager.playSquare` when `GameManager` is built.
+> and `BoardPanel` calls `game.play` directly. That switches to `manager.playSquare` when `GameManager` is built.
 
 | Class | Responsibility |
 |---|---|

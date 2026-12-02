@@ -14,6 +14,8 @@ import javax.swing.Timer;
 // BEYOND CSC110: "extends JPanel" means BoardPanel is a kind of Swing panel (inheritance).
 public class BoardPanel extends JPanel {
     private static final int ERROR_MILLIS = 4000;
+    private static final Color NORMAL_SQUARE = Color.WHITE;
+    private static final Color CHOICE_SQUARE = new Color(255, 248, 196); // light yellow (D21)
 
     private Game game;
     private JFrame frame;
@@ -34,7 +36,7 @@ public class BoardPanel extends JPanel {
         add(buildGrid(), BorderLayout.CENTER);
 
         statusLabel = new JLabel();
-        statusLabel.setFont(new Font("SansSerif", Font.PLAIN, 15));
+        statusLabel.setFont(new Font("SansSerif", Font.PLAIN, 13));
         statusLabel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Color.GRAY),
                 BorderFactory.createEmptyBorder(6, 8, 6, 8)));
@@ -54,6 +56,9 @@ public class BoardPanel extends JPanel {
             for (int col = 0; col < Board.SIZE; col++) {
                 JButton button = new JButton();
                 button.setFont(new Font("SansSerif", Font.BOLD, 36));
+                // BEYOND CSC110: an opaque button with a plain border lets us color its background (Macs ignore it otherwise).
+                button.setOpaque(true);
+                button.setBorder(BorderFactory.createLineBorder(Color.GRAY));
                 final int r = row;
                 final int c = col;
                 // BEYOND CSC110: a lambda (e -> ...) is a tiny method that runs when the button is clicked.
@@ -65,9 +70,9 @@ public class BoardPanel extends JPanel {
         return grid;
     }
 
-    // What a click does: ask the Game to place a piece, then show an error or the new board.
+    // What a click does: the Game decides whether it is a place or a delete, then we show an error or the new board.
     private void squareClicked(int row, int col) {
-        String error = game.place(row, col);
+        String error = game.play(row, col);
         if (error.equals("")) {
             clearError();
         } else {
@@ -76,22 +81,28 @@ public class BoardPanel extends JPanel {
     }
 
     // Copies the board onto the buttons and updates the status bar and window title.
+    // On a Choice Turn the squares turn light yellow.
     private void refresh() {
         Board board = game.getBoard();
+        Color squareColor = NORMAL_SQUARE;
+        if (game.isChoiceTurn() && !game.isOver()) {
+            squareColor = CHOICE_SQUARE;
+        }
         for (int row = 0; row < Board.SIZE; row++) {
             for (int col = 0; col < Board.SIZE; col++) {
                 squareButtons[row][col].setText(board.getSquare(row, col));
+                squareButtons[row][col].setBackground(squareColor);
             }
         }
         String status = statusText();
         if (!errorShowing) {
-            statusLabel.setForeground(Color.BLACK);
-            statusLabel.setText(status);
+            setStatus(status, Color.BLACK);
         }
         frame.setTitle("Tic-Tac-No · " + status);
     }
 
-    // The normal status message, e.g. "Sam's turn (X) · Move 3" or "Sam (X) wins!".
+    // The normal status message, e.g. "Sam's turn (X) · Move 3", "Sam's Choice Turn: place or delete · Move 7",
+    // or "Sam (X) wins!".
     private String statusText() {
         String result = game.getResult();
         if (result.equals(Game.X_WINS)) {
@@ -101,17 +112,38 @@ public class BoardPanel extends JPanel {
         } else if (result.equals(Game.DRAW)) {
             return "Draw! The board is full.";
         }
+        String name = game.getCurrentPlayerName();
+        if (game.isForcedDelete()) {
+            return "Board full: " + name + " (" + game.getCurrentSymbol() + ") must delete one of "
+                    + opponentName() + "'s pieces · Move " + game.getMoveNumber();
+        }
+        if (game.isChoiceTurn()) {
+            return name + "'s Choice Turn: place or delete · Move " + game.getMoveNumber();
+        }
         return game.getCurrentPlayerName() + "'s turn (" + game.getCurrentSymbol()
                 + ") · Move " + game.getMoveNumber();
+    }
+
+    private String opponentName() {
+        if (game.getCurrentSymbol().equals("X")) {
+            return game.getOName();
+        }
+        return game.getXName();
     }
 
     // Shows an error in red in the status bar. The window title keeps the normal status (D17).
     private void showError(String message) {
         errorShowing = true;
-        statusLabel.setForeground(Color.RED);
-        statusLabel.setText(message);
+        setStatus(message, Color.RED);
         errorTimer.restart();
         refresh();
+    }
+
+    // Puts text in the status bar. Long messages wrap onto a second line instead of being cut off with "...".
+    private void setStatus(String text, Color color) {
+        statusLabel.setForeground(color);
+        // BEYOND CSC110: wrapping the text in <html> tags tells a Swing label it may wrap long lines.
+        statusLabel.setText("<html>" + text + "</html>");
     }
 
     private void clearError() {

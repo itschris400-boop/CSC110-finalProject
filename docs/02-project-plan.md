@@ -34,7 +34,7 @@
 ## Features by priority
 ### Must (needed for requirements)
 - [x] F1 Board & rules: place on empty squares, alternate X/O, detect 4-in-a-line wins, detect draws
-- [ ] F2 Choice Turns: place-or-delete on move 7, 10, 13…; Forced Delete when the board is full; the board turns light yellow on a Choice Turn
+- [x] F2 Choice Turns: place-or-delete on move 7, 10, 13…; Forced Delete when the board is full; the board turns light yellow on a Choice Turn
 - [ ] F3 Status bar: whose turn, move number, "Choice Turn!", Forced Delete message, result, what the CPU just did
 - [ ] F4 Two Player mode with two names
 - [ ] F5 Computer opponent, steps 2, 3, 4, 6 (win, fork-delete, block, random). Step 1 is built with F19 *(D22)*
@@ -84,11 +84,11 @@
 | 1 | New Two Player game; X clicks a square, then O clicks a square | Pieces alternate X, O; status shows whose turn it is | ☑ |
 | 2 | Click a square that's already taken | Message "That square is taken"; still the same player's turn | ☑ |
 | 3 | Get 4 X's in a column (then repeat with a diagonal) | "X wins!"; board stops accepting moves | ☑ |
-| 4 | Play to move 7 | Board turns yellow; status says "Sam's Choice Turn: place or delete · Move 7"; deleting an O works | ☐ |
-| 5 | On a Choice Turn, try to delete your own piece | Message "You can only delete your opponent's pieces" | ☐ |
-| 6 | Try to delete on a normal turn (e.g. move 8) | Not allowed; message explains it isn't a Choice Turn | ☐ |
+| 4 | Play to move 7 | Board turns yellow; status says "Sam's Choice Turn: place or delete · Move 7"; deleting an O works |☑ |
+| 5 | On a Choice Turn, try to delete your own piece | Message "You can only delete your opponent's pieces" |☑ |
+| 6 | Try to delete on a normal turn (e.g. move 8) | Not allowed; message explains it isn't a Choice Turn |☑ |
 | 7 | Fill the board, ending on a normal turn, with no winner | "Draw" | ☐ |
-| 8 | Play a game with one delete, then fill the board with no winner so move 19 (a Choice Turn) starts on a full board | Forced Delete message; placing is blocked; I delete an O; O can only put it back; then "Draw" | ☐ |
+| 8 | Play a game with one delete, then fill the board with no winner so move 19 (a Choice Turn) starts on a full board | Forced Delete message; placing is blocked; I delete an O; O can only put it back; then "Draw" |☑ |
 | 9 | Vs Computer: leave a 3-in-a-line Threat open | Computer blocks it (or deletes on a Choice Turn with a fork) | ☐ |
 | 10 | Vs Computer: give the computer a winning square | Computer takes it and wins | ☐ |
 | 11 | Finish a game, click New Game | New empty board; the finished game is in History | ☐ |

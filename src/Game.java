@@ -1,7 +1,7 @@
 import java.util.ArrayList;
 
 // One game of Tic-Tac-No: the two players, the mode, the board, every move, and the result.
-// It owns the turn rules: X goes first, turns alternate, no moves on taken squares or after the game ends.
+// It owns the turn rules: X goes first, turns alternate, Choice Turns (place or delete), Forced Delete, win, and draw.
 public class Game {
     public static final String TWO_PLAYER = "Two Player";
     public static final String VS_COMPUTER = "Vs Computer";
@@ -47,8 +47,41 @@ public class Game {
         return oName;
     }
 
+    public String getOpponentSymbol() {
+        if (getCurrentSymbol().equals("X")) {
+            return "O";
+        }
+        return "X";
+    }
+
     public boolean isOver() {
         return !result.equals(IN_PROGRESS);
+    }
+
+    // Choice Turns are move 7, then every 3rd move: 7, 10, 13, 16... (D4)
+    public boolean isChoiceTurn() {
+        int move = getMoveNumber();
+        return move >= 7 && (move - 7) % 3 == 0;
+    }
+
+    // A full board on a Choice Turn: the player must delete, because there is nowhere to place. (D6, D24)
+    public boolean isForcedDelete() {
+        return isChoiceTurn() && board.isFull();
+    }
+
+    // What a click does: an empty square means place, a taken square means delete.
+    // Clicking your own piece on a normal turn just says the square is taken.
+    public String play(int row, int col) {
+        if (!board.isInBounds(row, col)) {
+            return "That square is not on the board.";
+        }
+        if (board.isEmpty(row, col)) {
+            return place(row, col);
+        }
+        if (!isChoiceTurn() && board.getSquare(row, col).equals(getCurrentSymbol())) {
+            return "That square is taken.";
+        }
+        return delete(row, col);
     }
 
     // Puts the current player's piece on a square. Returns "" if it worked, or an error message.
@@ -58,6 +91,9 @@ public class Game {
         }
         if (!board.isInBounds(row, col)) {
             return "That square is not on the board.";
+        }
+        if (isForcedDelete()) {
+            return "Board full: you must delete one of your opponent's pieces.";
         }
         if (!board.isEmpty(row, col)) {
             return "That square is taken.";
@@ -69,15 +105,39 @@ public class Game {
         return "";
     }
 
-    // After each move: 4 in a Line is a win; otherwise a full board is a draw.
-    // (F2 will change the draw rule: a full board on a Choice Turn is a Forced Delete instead.)
+    // On a Choice Turn only: removes one of the opponent's pieces. Returns "" if it worked, or an error message.
+    public String delete(int row, int col) {
+        if (isOver()) {
+            return "The game is over.";
+        }
+        if (!board.isInBounds(row, col)) {
+            return "That square is not on the board.";
+        }
+        if (!isChoiceTurn()) {
+            return "You can only delete on a Choice Turn (moves 7, 10, 13...).";
+        }
+        if (board.isEmpty(row, col)) {
+            return "There is no piece there to delete.";
+        }
+        if (!board.getSquare(row, col).equals(getOpponentSymbol())) {
+            return "You can only delete your opponent's pieces.";
+        }
+        String symbol = getCurrentSymbol();
+        board.remove(row, col);
+        moves.add(new Move(getMoveNumber(), symbol, Move.DELETE, row, col));
+        updateResult();
+        return "";
+    }
+
+    // After each move: 4 in a Line is a win. A full board is a draw only if the next
+    // turn is a normal turn; on a Choice Turn it is a Forced Delete instead. (D6, D24)
     private void updateResult() {
         String winner = board.findWinner();
         if (winner.equals("X")) {
             result = X_WINS;
         } else if (winner.equals("O")) {
             result = O_WINS;
-        } else if (board.isFull()) {
+        } else if (board.isFull() && !isChoiceTurn()) {
             result = DRAW;
         }
     }

@@ -133,3 +133,18 @@ You'll use these in your write-up and slides. Template:
   (with a stub) to prove it checks something real. Changing a decision means a new line in decisions.md.
 - **Next:** /build-feature F2 Choice Turns (yellow board, place-or-delete on 7, 10, 13…, Forced Delete,
   real draw rule + draw test).
+
+## 2026-12-02 — Choice Turns + Forced Delete (F2)
+- **Goal:** Build Choice Turns (place or delete on moves 7, 10, 13…), Forced Delete on a full board,
+  the real Draw rule, and a yellow board on Choice Turns.
+- **What I asked for:** /build-feature. I said "go" on the plan (3 tests first, then Game, then BoardPanel).
+- **How I steered / corrected Claude:**
+  - During manual testing, I found two messages cut off with "…": the move 8 delete error lost the last
+    "3" of "13", and the Forced Delete message was cut off too. I asked for smaller text. Claude shrank
+    the font from 15 to 13 and made long messages wrap onto a second line.
+  - I asked Claude to show the Try it steps again and to relaunch the app when I forgot to test, then
+    checked manual tests 4, 5, 6 and 8 myself.
+- **What I learned:** At the end of a move, updateResult() calls isChoiceTurn() for the *next* move,
+  because the move was already added to the list. A full board with a Choice Turn next is a Forced
+  Delete, not a Draw. A click calls play(), which decides between place and delete.
+- **Next:** /build-feature F3 Status bar (and try manual test 7, a Draw on a normal turn).
