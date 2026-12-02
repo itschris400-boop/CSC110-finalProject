@@ -96,3 +96,25 @@ You'll use these in your write-up and slides. Template:
   too easy. Counting pieces shows only X can ever get a Forced Delete. And I learned how to win my own game,
   which helps for the demo.
 - **Next:** /build-feature (Board, Move, Game + the first Swing window).
+
+## 2026-12-01 — Board and Move (build step 1)
+- **Goal:** Build the Board (4×4 grid, 10 Lines, winner, full board) and Move classes, with tests.
+- **What I asked for:** The next steps after the prototype, then /build-feature. I said "go" on Claude's
+  plan to build Board + Move first (no UI yet) and asked for Main.java to be explained at the same time.
+- **How I steered / corrected Claude:**
+  - I ran /explain-it before any Board code existed; Claude pointed out there was nothing to explain yet,
+    so I chose to build first and explain after.
+  - I asked Claude to explain Board.lineCol with examples: whether it's a method in Board and which
+    "else" the comment meant. Claude walked through Lines 2, 5, and 8 with tables.
+  - I paused the quiz to check that my plan-design-prototype deliverable was really done and how to find
+    the tag on GitHub, and asked what is due on Dec 6 (nothing official; it's my own plan's target).
+  - I asked to be quizzed on Main.java before checkpointing. I questioned a suggested answer ("because
+    it's static") and gave my own reasoning (EXIT_ON_CLOSE belongs to JFrame, beyond frame itself). Claude
+    explained that this is what static means, and that "scope" is a different idea.
+- **What I learned:** An if / else if / else chain runs only the first true branch, and the final else
+  means "none of the above" (Line 9). lineRow + lineCol let one loop visit all 10 Lines. I worked out
+  that Line 9 covers (0,3), (1,2), (2,1), (3,0). In Main.java, `new` only builds the window in memory;
+  frame.setVisible(true) shows it. EXIT_ON_CLOSE is a constant (final, ALL_CAPS), and static means it
+  belongs to the class, so I reach it with JFrame.EXIT_ON_CLOSE, like Board.SIZE.
+- **Next:** /build-feature for Game (turn order, taken square, Choice Turn, delete, Forced Delete,
+  win/draw).
