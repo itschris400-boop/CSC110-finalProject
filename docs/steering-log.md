@@ -148,3 +148,21 @@ You'll use these in your write-up and slides. Template:
   because the move was already added to the list. A full board with a Choice Turn next is a Forced
   Delete, not a Draw. A click calls play(), which decides between place and delete.
 - **Next:** /build-feature F3 Status bar (and try manual test 7, a Draw on a normal turn).
+
+## 2026-12-03 — GameManager, New Game dialog, name rules (F3 + F4)
+- **Goal:** Start Two Player games with real names through a new GameManager class and a New Game dialog
+  with a confirm first (D19). F3 (status bar) was already done by F2, except "what the CPU just did",
+  which moves to F5.
+- **What I asked for:** /build-feature. I said "go" on the plan (3 name-rule tests, GameManager,
+  NewGameDialog, New Game button).
+- **How I steered / corrected Claude:**
+  - Claude asked whether name checks should ignore capitals. I said yes, but "cpu" should be allowed.
+  - Claude said "Feature done" before I had tried the app. I stopped it ("the feature's not done, I
+    didn't try the app yet") and asked it to open the app.
+  - After trying it, I changed the rule: "Sam" and "sam" must be allowed. Then I corrected a misstatement:
+    only exactly "CPU" is rejected, and "cpu"/"Cpu" are allowed. Claude updated the tests, code and D28 each time.
+  - I tested the final version in the app and reported everything working (manual test 17).
+- **What I learned:** validateNames runs before the old game moves to unfinishedGames, so a bad name
+  changes nothing. Swapping them would put the old game in two places at once (check first, then change).
+  equals vs equalsIgnoreCase decides whether capitals matter.
+- **Next:** /build-feature F5 Computer opponent (steps 6 → 2 → 4 → 3), plus the "CPU did…" status message.

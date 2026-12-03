@@ -35,8 +35,8 @@
 ### Must (needed for requirements)
 - [x] F1 Board & rules: place on empty squares, alternate X/O, detect 4-in-a-line wins, detect draws
 - [x] F2 Choice Turns: place-or-delete on move 7, 10, 13…; Forced Delete when the board is full; the board turns light yellow on a Choice Turn
-- [ ] F3 Status bar: whose turn, move number, "Choice Turn!", Forced Delete message, result, what the CPU just did
-- [ ] F4 Two Player mode with two names
+- [x] F3 Status bar: whose turn, move number, "Choice Turn!", Forced Delete message, result, what the CPU just did *(the CPU part is built with F5)*
+- [x] F4 Two Player mode with two names
 - [ ] F5 Computer opponent, steps 2, 3, 4, 6 (win, fork-delete, block, random). Step 1 is built with F19 *(D22)*
 - [ ] F6 New Game: keeps past results; a game in progress moves to Unfinished Games
 - [ ] F7 Game record: player names, mode, result, full move list (places **and** deletes)
@@ -97,7 +97,7 @@
 | 14 | Pick a past game → Review | Moves are listed in order, including deletes | ☐ |
 | 15 | Check totals after 2 wins + 1 draw for one name | Shows W 2 / L 0 / D 1; reopening the app doesn't double-count | ☐ |
 | 16 | Close mid-game, reopen the app | Same board, same turn, same move number; next move works | ☐ |
-| 17 | Enter a blank name, two identical names, "CPU", or `a\|b` | Each is rejected with a clear message | ☐ |
+| 17 | Enter a blank name, two identical names, "CPU", or `a\|b` | Each is rejected with a clear message ("Sam" + "sam" is allowed; only exactly "CPU" is rejected, "cpu" is allowed, D28) | ☑ |
 | 18 | Fresh download → `bash run.sh` | Compiles; sample history appears | ☐ |
 | 19 | Vs Computer: click the board while the status bar says "CPU is thinking…" | Nothing happens; about 1 second later the CPU moves and it is my turn | ☐ |
 | 20 | *(F21, stretch)* Mid-game, click Restart → Yes | Empty board with the same two players (X and O names unchanged) and the same mode; the old game is **not** in History or Unfinished, and Totals are unchanged | ☐ |

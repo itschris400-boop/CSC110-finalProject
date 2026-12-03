@@ -147,3 +147,8 @@ Newest at the bottom. Template:
 **Decided:** Red error messages stay in the status bar for 4 seconds, then the normal turn message comes back. This replaces the "8 seconds" in D17; the rest of D17 is unchanged.
 **Why:** The student asked for a shorter error display while building F1.
 **Other options:** keep 8 seconds (D17).
+
+## D28: Name checks and capital letters
+**Decided:** Names are compared **exactly**, capitals included. "Sam" and "sam" are two different players, and both are allowed. Only the exact name "CPU" (all capitals) is rejected in Two Player mode; "cpu", "Cpu", etc. are allowed. Spaces at the start and end of a name are trimmed.
+**Why:** The student decided after trying the app that capitals make a name different. The computer is always written exactly "CPU", so only that exact name could be mixed up with it in Totals.
+**Other options:** ignore capitals for duplicates ("Sam" = "sam", the first version of this decision); reject "cpu" in any capitals (tried briefly, then dropped).

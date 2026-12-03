@@ -217,7 +217,8 @@ Constant: `CPU_NAME = "CPU"`.
 | Method | Purpose |
 |---|---|
 | `GameManager()` constructor | no current game, empty lists |
-| `validateNames(xName, oName, mode)` → `String` | D8: blank, same name, `"CPU"` in Two Player, contains `\|` |
+| `validateNames(xName, oName, mode)` → `String` | D8: blank, exact same name (D28), exactly `"CPU"` (all capitals) in Two Player, contains `\|` |
+| `hasGameInProgress()` → `boolean` | Current Game has moves and isn't over (picks the D19 confirm wording) |
 | `startNewGame(xName, oName, mode)` → `String` | validates names. If the Current Game has moves and isn't over → it goes to `unfinishedGames`. Then a new Game becomes current |
 | `playSquare(row, col)` → `String` | `currentGame.play(...)`, then `recordIfFinished()` |
 | `playComputerTurn()` → `String` | `computer.makeMove(currentGame)`, then `recordIfFinished()`; returns what the CPU did |
@@ -248,8 +249,9 @@ returning a new `ArrayList`, validation returning messages, `null` checks.
 `try/catch` are marked `// BEYOND CSC110:`.
 
 ### UI classes (Swing — all marked `// BEYOND CSC110:`)
-> **Build status (F1):** until `GameManager` exists, `MainWindow` creates one Two Player `Game` ("Player X" / "Player O")
-> and `BoardPanel` calls `game.play` directly. That switches to `manager.playSquare` when `GameManager` is built.
+> **Build status (F4):** `GameManager` exists with `validateNames`, `startNewGame`, `hasGameInProgress`, `playSquare`, and
+> `unfinishedGames`. `historyCompletedGames`, `computer`, and the rest come with F5–F10. The app starts with no Current Game;
+> the status bar says "Click New Game to start." `NewGameDialog` has no "?" button yet (F14) and Vs Computer is greyed out until F5.
 
 | Class | Responsibility |
 |---|---|

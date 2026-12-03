@@ -6,26 +6,27 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
-// The Game tab: a 4x4 grid of square buttons and a status bar.
-// It passes clicks to the Game and shows the result; it never decides a rule itself.
+// The Game tab: a New Game button, a 4x4 grid of square buttons, and a status bar.
+// It passes clicks to the GameManager and shows the result; it never decides a rule itself.
 // BEYOND CSC110: "extends JPanel" means BoardPanel is a kind of Swing panel (inheritance).
 public class BoardPanel extends JPanel {
     private static final int ERROR_MILLIS = 4000;
     private static final Color NORMAL_SQUARE = Color.WHITE;
     private static final Color CHOICE_SQUARE = new Color(255, 248, 196); // light yellow (D21)
 
-    private Game game;
+    private GameManager manager;
     private JFrame frame;
     private JButton[][] squareButtons;
     private JLabel statusLabel;
     private boolean errorShowing;
     private Timer errorTimer;
 
-    public BoardPanel(Game game, JFrame frame) {
-        this.game = game;
+    public BoardPanel(GameManager manager, JFrame frame) {
+        this.manager = manager;
         this.frame = frame;
         this.squareButtons = new JButton[Board.SIZE][Board.SIZE];
         this.errorShowing = false;
@@ -33,6 +34,7 @@ public class BoardPanel extends JPanel {
         // BEYOND CSC110: a layout manager decides where Swing puts each part of the panel.
         setLayout(new BorderLayout(0, 8));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        add(buildTopBar(), BorderLayout.NORTH);
         add(buildGrid(), BorderLayout.CENTER);
 
         statusLabel = new JLabel();
@@ -49,6 +51,34 @@ public class BoardPanel extends JPanel {
         refresh();
     }
 
+    // The row above the board that holds the New Game button.
+    private JPanel buildTopBar() {
+        JButton newGameButton = new JButton("New Game");
+        // BEYOND CSC110: a lambda (e -> ...) is a tiny method that runs when the button is clicked.
+        newGameButton.addActionListener(e -> newGameClicked());
+        JPanel topBar = new JPanel(new BorderLayout());
+        topBar.add(newGameButton, BorderLayout.WEST);
+        return topBar;
+    }
+
+    // Asks to confirm first (D19), then opens the New Game dialog.
+    private void newGameClicked() {
+        String question = "Create new game?";
+        if (manager.hasGameInProgress()) {
+            question = "Are you sure? Current game will be saved to unfinished games.";
+        }
+        // BEYOND CSC110: JOptionPane shows a ready-made Yes/No pop-up and tells us which button was clicked.
+        int answer = JOptionPane.showConfirmDialog(frame, question, "New Game", JOptionPane.YES_NO_OPTION);
+        if (answer != JOptionPane.YES_OPTION) {
+            return;
+        }
+        NewGameDialog dialog = new NewGameDialog(frame, manager);
+        dialog.setVisible(true);
+        if (dialog.wasStarted()) {
+            clearError();
+        }
+    }
+
     // Makes the 16 square buttons. Each button remembers its own row and col.
     private JPanel buildGrid() {
         JPanel grid = new JPanel(new GridLayout(Board.SIZE, Board.SIZE, 4, 4));
@@ -61,7 +91,6 @@ public class BoardPanel extends JPanel {
                 button.setBorder(BorderFactory.createLineBorder(Color.GRAY));
                 final int r = row;
                 final int c = col;
-                // BEYOND CSC110: a lambda (e -> ...) is a tiny method that runs when the button is clicked.
                 button.addActionListener(e -> squareClicked(r, c));
                 squareButtons[row][col] = button;
                 grid.add(button);
@@ -70,9 +99,9 @@ public class BoardPanel extends JPanel {
         return grid;
     }
 
-    // What a click does: the Game decides whether it is a place or a delete, then we show an error or the new board.
+    // What a click does: the GameManager passes it to the Game, which decides whether it is a place or a delete, then we show an error or the new board.
     private void squareClicked(int row, int col) {
-        String error = game.play(row, col);
+        String error = manager.playSquare(row, col);
         if (error.equals("")) {
             clearError();
         } else {
@@ -82,19 +111,24 @@ public class BoardPanel extends JPanel {
 
     // Copies the board onto the buttons and updates the status bar and window title.
     // On a Choice Turn the squares turn light yellow.
+    // Before the first game there is no board yet, so every square is blank.
     private void refresh() {
-        Board board = game.getBoard();
+        Game game = manager.getCurrentGame();
         Color squareColor = NORMAL_SQUARE;
-        if (game.isChoiceTurn() && !game.isOver()) {
+        if (game != null && game.isChoiceTurn() && !game.isOver()) {
             squareColor = CHOICE_SQUARE;
         }
         for (int row = 0; row < Board.SIZE; row++) {
             for (int col = 0; col < Board.SIZE; col++) {
-                squareButtons[row][col].setText(board.getSquare(row, col));
+                String piece = Board.EMPTY;
+                if (game != null) {
+                    piece = game.getBoard().getSquare(row, col);
+                }
+                squareButtons[row][col].setText(piece);
                 squareButtons[row][col].setBackground(squareColor);
             }
         }
-        String status = statusText();
+        String status = statusText(game);
         if (!errorShowing) {
             setStatus(status, Color.BLACK);
         }
@@ -103,7 +137,10 @@ public class BoardPanel extends JPanel {
 
     // The normal status message, e.g. "Sam's turn (X) · Move 3", "Sam's Choice Turn: place or delete · Move 7",
     // or "Sam (X) wins!".
-    private String statusText() {
+    private String statusText(Game game) {
+        if (game == null) {
+            return "Click New Game to start.";
+        }
         String result = game.getResult();
         if (result.equals(Game.X_WINS)) {
             return game.getXName() + " (X) wins!";
@@ -115,16 +152,16 @@ public class BoardPanel extends JPanel {
         String name = game.getCurrentPlayerName();
         if (game.isForcedDelete()) {
             return "Board full: " + name + " (" + game.getCurrentSymbol() + ") must delete one of "
-                    + opponentName() + "'s pieces · Move " + game.getMoveNumber();
+                    + opponentName(game) + "'s pieces · Move " + game.getMoveNumber();
         }
         if (game.isChoiceTurn()) {
             return name + "'s Choice Turn: place or delete · Move " + game.getMoveNumber();
         }
-        return game.getCurrentPlayerName() + "'s turn (" + game.getCurrentSymbol()
+        return name + "'s turn (" + game.getCurrentSymbol()
                 + ") · Move " + game.getMoveNumber();
     }
 
-    private String opponentName() {
+    private String opponentName(Game game) {
         if (game.getCurrentSymbol().equals("X")) {
             return game.getOName();
         }
