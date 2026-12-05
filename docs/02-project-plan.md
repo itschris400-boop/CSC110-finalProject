@@ -38,8 +38,8 @@
 - [x] F3 Status bar: whose turn, move number, "Choice Turn!", Forced Delete message, result, what the CPU just did *(the CPU part is built with F5)*
 - [x] F4 Two Player mode with two names
 - [x] F5 Computer opponent, steps 2, 3, 4, 6 (win, fork-delete, block, random). Step 1 is built with F19 *(D22)*
-- [ ] F6 New Game: keeps past results; a game in progress moves to Unfinished Games
-- [ ] F7 Game record: player names, mode, result, full move list (places **and** deletes)
+- [x] F6 New Game: keeps past results; a game in progress moves to Unfinished Games
+- [x] F7 Game record: player names, mode, result, full move list (places **and** deletes)
 - [ ] F8 History screen: list of completed games, filter by player name or by mode
 - [ ] F9 Move review: pick a past game and see its moves in order
 - [ ] F10 W/L/D totals per player name

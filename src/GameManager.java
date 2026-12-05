@@ -1,17 +1,19 @@
 import java.util.ArrayList;
 
-// The one object the UI talks to. It holds the Current Game and the list of Unfinished Games,
-// checks player names, starts new games, and asks the ComputerPlayer to play the CPU's turns.
-// (History and totals come in F6/F7/F10.)
+// The one object the UI talks to. It holds the Current Game, the History of completed games, and the
+// Unfinished Games, and keeps each game in exactly one place. It checks player names, starts new games,
+// and asks the ComputerPlayer to play the CPU's turns.
 public class GameManager {
     public static final String CPU_NAME = "CPU";
 
     private Game currentGame;
+    private ArrayList<Game> historyCompletedGames;
     private ArrayList<Game> unfinishedGames;
     private ComputerPlayer computer;
 
     public GameManager() {
         this.currentGame = null;
+        this.historyCompletedGames = new ArrayList<Game>();
         this.unfinishedGames = new ArrayList<Game>();
         this.computer = new ComputerPlayer();
     }
@@ -59,7 +61,9 @@ public class GameManager {
         if (currentGame == null) {
             return "Click New Game to start.";
         }
-        return currentGame.play(row, col);
+        String error = currentGame.play(row, col);
+        recordIfFinished();
+        return error;
     }
 
     // Plays the CPU's move if it is the CPU's turn. Returns what the CPU did (for the status bar), or "".
@@ -67,11 +71,24 @@ public class GameManager {
         if (currentGame == null || !currentGame.isComputerTurn()) {
             return "";
         }
-        return computer.makeMove(currentGame);
+        String whatCpuDid = computer.makeMove(currentGame);
+        recordIfFinished();
+        return whatCpuDid;
+    }
+
+    // If the Current Game is over and not in History yet, adds it to History (so it is counted only once).
+    private void recordIfFinished() {
+        if (currentGame.isOver() && !historyCompletedGames.contains(currentGame)) {
+            historyCompletedGames.add(currentGame);
+        }
     }
 
     public Game getCurrentGame() {
         return currentGame;
+    }
+
+    public ArrayList<Game> getHistoryCompletedGames() {
+        return historyCompletedGames;
     }
 
     public ArrayList<Game> getUnfinishedGames() {

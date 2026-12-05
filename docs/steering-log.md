@@ -180,3 +180,21 @@ You'll use these in your write-up and slides. Template:
   block instead of taking a win (the takesTheWinningSquare test catches this). Only a *higher* count
   replaces "best so far", so ties go to the first piece found.
 - **Next:** /build-feature F6 + F7: game record, and New Game keeping History.
+
+## 2026-12-05 — History list + game record (F6 + F7)
+- **Goal:** Keep finished games in a History list and make sure a game left mid-play goes to Unfinished
+  Games, so each game is in exactly one place. F7 (game record) was already covered by `Game` (names,
+  mode, result, moves).
+- **What I asked for:** /build-feature. Claude suggested combining F6 and F7 because F7 was basically
+  done. I agreed ("go") and asked whether combining partly done features is more efficient. Claude said
+  yes when one is nearly done, but combined steps are harder to review.
+- **How I steered / corrected Claude:**
+  - After running the app, I reported that the CPU wasn't continuing its lines and asked Claude to rework
+    its logic. Claude checked and found nothing was broken: step 5 (Extend, F5b) had never been built.
+  - I asked whether F5b is a Must. It's a Should, so I decided to finish the Must features first and
+    build F5b later.
+- **What I learned:** In `recordIfFinished()`, the `!historyCompletedGames.contains(currentGame)` check
+  stops the same game being added again on every click after a win, which would count one win several
+  times in Totals.
+- **Next:** /build-feature F8 History screen + filters. F5b later. When it's built, the open rule is
+  whether the CPU needs at least 1 piece in a line before it extends (recommended) or always picks a line.
