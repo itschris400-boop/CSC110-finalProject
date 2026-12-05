@@ -257,8 +257,8 @@ returning a new `ArrayList`, validation returning messages, `null` checks.
 
 | Class | Responsibility |
 |---|---|
-| `Main` | entry point: loads with `GameFileStore`, opens `MainWindow` |
-| `MainWindow` (extends `JFrame`) | holds the manager and store; a `JTabbedPane` with two tabs, **Game** (`BoardPanel`) and **History** (`HistoryPanel`) (D18); `saveAndRefresh()` after **every** change (autosave, D9) |
+| `Main` | entry point: opens `MainWindow` (which does the loading) |
+| `MainWindow` (extends `JFrame`) | loads `data/tictacno-save.txt`, or `data/sample-save.txt` if there is no save file yet (D29); holds the manager and store; a `JTabbedPane` with two tabs, **Game** (`BoardPanel`) and **History** (`HistoryPanel`) (D18); `saveAndRefresh()` after **every** change (autosave, D9) |
 | `BoardPanel` (extends `JPanel`) | the Game tab: New Game button above the board (asks to confirm first, D19), and (F21) a Restart button (confirm, then `manager.restartCurrentGame()`, D25), 16 buttons + status bar. Click → `manager.playSquare`; then, if `isComputerTurn()`, → `manager.playComputerTurn()`. Choice Turn status: "Sam's Choice Turn: place or delete · Move 7" (D26). Errors show in red in the status bar for 4 seconds (D27); the window title copies the status bar except for errors (D17). In Vs Computer a 1-second Swing Timer runs before `playComputerTurn()`, and board clicks are ignored while "CPU is thinking…" (D20) |
 | `NewGameDialog` (extends `JDialog`) | two name fields, mode choice, "?" rules button; calls `manager.startNewGame` and shows its error |
 | `HistoryPanel` (extends `JPanel`) | the History tab: a Completed / Unfinished switch (D18), player/mode filters, totals, move review, Resume (F18, then switches to the Game tab), Clear Data with a confirm that names the count (D16): "Delete 5 completed games? Your Totals will reset & this can't be undone!" · "Delete 3 unfinished games? This can't be undone!" · "Delete these games? (3 Unfinished; 5 Completed) This can't be undone!" · both lists empty → "There's nothing to delete." (D26) |
@@ -289,6 +289,9 @@ File: `data/tictacno-save.txt` (a sample copy ships with the project). One game 
 - `LIST` is `CURRENT`, `COMPLETED`, or `UNFINISHED`
 - `moves` = moves separated by `;`, each move written as `action:symbol:row:col` (`P` = place, `D` = delete, rows/cols 0–3)
 - A game with no moves yet has only 4 fields. The result isn't saved, because replaying the moves recalculates it.
+- A finished Current Game is written only once, as `COMPLETED` (it is already in History). After a restart the board is empty until New Game.
+- On load, a line that is broken or whose moves break a rule is skipped, so one bad line can't crash the app.
+- The sample `data/sample-save.txt` is committed. Your own `data/tictacno-save.txt` is in `.gitignore` (D29).
 
 ```
 COMPLETED|Two Player|Sam|Alex|P:X:0:0;P:O:1:0;P:X:0:1;P:O:1:1;P:X:0:2;P:O:1:2;P:X:0:3

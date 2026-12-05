@@ -198,3 +198,22 @@ You'll use these in your write-up and slides. Template:
   times in Totals.
 - **Next:** /build-feature F8 History screen + filters. F5b later. When it's built, the open rule is
   whether the CPU needs at least 1 piece in a line before it extends (recommended) or always picks a line.
+
+## 2026-12-05 — Autosave + load on startup (F11)
+- **Goal:** Save every game to `data/` after every change and load it all back on startup; ship sample data
+  so the instructor sees real history on first run.
+- **What I asked for:** "How many features are left?", then /build-feature. Claude proposed F11 with two
+  options for the sample file. I picked A (separate `data/sample-save.txt`; my own save file is git-ignored)
+  and asked Claude to grill me on that choice.
+- **How I steered / corrected Claude:**
+  - In the grill I asked Claude to explain Q1 (getting the sample back) more clearly, and asked whether the
+    sample's moves were swapped since it's the CPU's turn (they aren't: X has moved twice, O once).
+  - I added a feature: a finished game's status bar now ends with "Game saved in History." (D30).
+  - While testing I noticed the sample file had been renamed ("Tic-Tac-Toe Game Results.txt") and asked
+    Claude to change it back before re-asking the test questions.
+  - I ran the app and confirmed manual checks 1, 3 and 4 (CPU resumes, "Game saved in History.", empty
+    board after restart) first. Then I asked Claude to open the save file and asked where to find it in
+    Finder, so I could check check 2 myself (the finished game is saved once, as COMPLETED).
+- **What I learned:** load() rebuilds each game by replaying its moves through place/delete, so the board,
+  turn and result always agree, and a line with an illegal move gets rejected.
+- **Next:** /build-feature F8 History screen + filters, then F9, F10, F12 before the Dec 7 feature freeze.

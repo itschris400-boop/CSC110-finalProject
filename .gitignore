@@ -11,3 +11,6 @@ Thumbs.db
 # Claude Code personal files (never commit)
 .claude/settings.local.json
 .claude/.session-*
+
+# Your own saved games (the shipped sample is data/sample-save.txt)
+data/tictacno-save.txt

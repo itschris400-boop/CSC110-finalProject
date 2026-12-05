@@ -83,6 +83,19 @@ public class GameManager {
         }
     }
 
+    // The next three are used only by GameFileStore.load to put saved games back where they were.
+    public void setCurrentGame(Game game) {
+        currentGame = game;
+    }
+
+    public void addCompletedGame(Game game) {
+        historyCompletedGames.add(game);
+    }
+
+    public void addUnfinishedGame(Game game) {
+        unfinishedGames.add(game);
+    }
+
     public Game getCurrentGame() {
         return currentGame;
     }

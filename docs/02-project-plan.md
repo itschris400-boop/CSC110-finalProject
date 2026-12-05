@@ -43,7 +43,7 @@
 - [ ] F8 History screen: list of completed games, filter by player name or by mode
 - [ ] F9 Move review: pick a past game and see its moves in order
 - [ ] F10 W/L/D totals per player name
-- [ ] F11 Autosave the unfinished game + history to `data/`, load on startup; ship a sample data file
+- [x] F11 Autosave the unfinished game + history to `data/`, load on startup; ship a sample data file
 - [ ] F12 Clear messages: taken square, deleting your own piece, deleting an empty square, placing during a Forced Delete, bad names
 ### Should (makes it good)
 - [ ] F5b Computer step 5 (extend its best Open Line)

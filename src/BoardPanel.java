@@ -4,7 +4,6 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -17,11 +16,12 @@ import javax.swing.Timer;
 public class BoardPanel extends JPanel {
     private static final int ERROR_MILLIS = 4000;
     private static final int CPU_MILLIS = 1000;
+    private static final String SAVED_NOTE = "Game saved in History.";
     private static final Color NORMAL_SQUARE = Color.WHITE;
     private static final Color CHOICE_SQUARE = new Color(255, 248, 196); // light yellow (D21)
 
     private GameManager manager;
-    private JFrame frame;
+    private MainWindow window;
     private JButton[][] squareButtons;
     private JLabel statusLabel;
     private boolean errorShowing;
@@ -30,9 +30,9 @@ public class BoardPanel extends JPanel {
     private Timer cpuTimer;
     private String lastCpuAction;
 
-    public BoardPanel(GameManager manager, JFrame frame) {
+    public BoardPanel(GameManager manager, MainWindow window) {
         this.manager = manager;
-        this.frame = frame;
+        this.window = window;
         this.squareButtons = new JButton[Board.SIZE][Board.SIZE];
         this.errorShowing = false;
         this.cpuThinking = false;
@@ -59,6 +59,8 @@ public class BoardPanel extends JPanel {
         cpuTimer.setRepeats(false);
 
         refresh();
+        // A loaded game might be waiting for the CPU's move.
+        startCpuTurnIfNeeded();
     }
 
     // The row above the board that holds the New Game button.
@@ -78,18 +80,27 @@ public class BoardPanel extends JPanel {
             question = "Are you sure? Current game will be saved to unfinished games.";
         }
         // BEYOND CSC110: JOptionPane shows a ready-made Yes/No pop-up and tells us which button was clicked.
-        int answer = JOptionPane.showConfirmDialog(frame, question, "New Game", JOptionPane.YES_NO_OPTION);
+        int answer = JOptionPane.showConfirmDialog(window, question, "New Game", JOptionPane.YES_NO_OPTION);
         if (answer != JOptionPane.YES_OPTION) {
             return;
         }
-        NewGameDialog dialog = new NewGameDialog(frame, manager);
+        NewGameDialog dialog = new NewGameDialog(window, manager);
         dialog.setVisible(true);
         if (dialog.wasStarted()) {
             cpuTimer.stop();
             cpuThinking = false;
             lastCpuAction = "";
             clearError();
+            autosave();
             startCpuTurnIfNeeded();
+        }
+    }
+
+    // Saves after every change. If saving fails, the player sees why in the status bar.
+    private void autosave() {
+        String error = window.save();
+        if (!error.equals("")) {
+            showError(error);
         }
     }
 
@@ -123,6 +134,7 @@ public class BoardPanel extends JPanel {
         if (error.equals("")) {
             lastCpuAction = "";
             clearError();
+            autosave();
             startCpuTurnIfNeeded();
         } else {
             showError(error);
@@ -144,6 +156,7 @@ public class BoardPanel extends JPanel {
         cpuThinking = false;
         lastCpuAction = manager.playComputerTurn();
         refresh();
+        autosave();
     }
 
     // Copies the board onto the buttons and updates the status bar and window title.
@@ -172,22 +185,22 @@ public class BoardPanel extends JPanel {
         if (!errorShowing) {
             setStatus(status, Color.BLACK);
         }
-        frame.setTitle("Tic-Tac-No · " + status);
+        window.setTitle("Tic-Tac-No · " + status);
     }
 
     // The normal status message, e.g. "Sam's turn (X) · Move 3", "Sam's Choice Turn: place or delete · Move 7",
-    // or "Sam (X) wins!".
+    // or "Sam (X) wins! Game saved in History." (D30).
     private String statusText(Game game) {
         if (game == null) {
             return "Click New Game to start.";
         }
         String result = game.getResult();
         if (result.equals(Game.X_WINS)) {
-            return game.getXName() + " (X) wins!";
+            return game.getXName() + " (X) wins! " + SAVED_NOTE;
         } else if (result.equals(Game.O_WINS)) {
-            return game.getOName() + " (O) wins!";
+            return game.getOName() + " (O) wins! " + SAVED_NOTE;
         } else if (result.equals(Game.DRAW)) {
-            return "Draw! The board is full.";
+            return "Draw! The board is full. " + SAVED_NOTE;
         }
         if (cpuThinking) {
             return "CPU is thinking…";

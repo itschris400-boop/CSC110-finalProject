@@ -152,3 +152,17 @@ Newest at the bottom. Template:
 **Decided:** Names are compared **exactly**, capitals included. "Sam" and "sam" are two different players, and both are allowed. Only the exact name "CPU" (all capitals) is rejected in Two Player mode; "cpu", "Cpu", etc. are allowed. Spaces at the start and end of a name are trimmed.
 **Why:** The student decided after trying the app that capitals make a name different. The computer is always written exactly "CPU", so only that exact name could be mixed up with it in Totals.
 **Other options:** ignore capitals for duplicates ("Sam" = "sam", the first version of this decision); reject "cpu" in any capitals (tried briefly, then dropped).
+
+## D29: Ship a separate sample save file
+**Decided:** The project ships `data/sample-save.txt` (5 example games). When the app starts, it loads `data/tictacno-save.txt` if that file exists. If not (for example, on the instructor's first download), it loads the sample instead. The first autosave then creates `tictacno-save.txt`, and from then on that file is used. `tictacno-save.txt` is in `.gitignore`, so the student's own test games never get committed.
+**Why:** The instructor sees real history the first time they run the app, and the student's commits don't change every time they play a game.
+**Other options:** commit `tictacno-save.txt` itself (simpler, but every game played shows up as a change in Git).
+
+## D30: Saving rules confirmed while grilling F11
+**Decided:**
+- To get the sample games back (for example before the demo), delete `data/tictacno-save.txt` and start the app. There's no button for this.
+- A finished Current Game is saved only once, as COMPLETED. After a restart the board is empty. To make it clear the game was kept, the status bar for a finished game adds "Game saved in History." (e.g. "Sam (X) wins! Game saved in History.").
+- The sample's Current Game is waiting on the CPU, so the CPU moves about 1 second after the first launch. This shows that a loaded game carries on.
+- If `tictacno-save.txt` exists but is empty or broken, nothing loads and the sample is **not** used.
+**Why:** No extra code two days before feature freeze. Saving a game twice could count it twice in Totals. And if emptying everything with Clear Data (F13) brought the sample back on the next start, that would be confusing.
+**Other options:** a "Load sample games" button; keep the finished board after a restart; fall back to the sample whenever nothing loads.
