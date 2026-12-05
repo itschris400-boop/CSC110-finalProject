@@ -249,9 +249,11 @@ returning a new `ArrayList`, validation returning messages, `null` checks.
 `try/catch` are marked `// BEYOND CSC110:`.
 
 ### UI classes (Swing — all marked `// BEYOND CSC110:`)
-> **Build status (F4):** `GameManager` exists with `validateNames`, `startNewGame`, `hasGameInProgress`, `playSquare`, and
-> `unfinishedGames`. `historyCompletedGames`, `computer`, and the rest come with F5–F10. The app starts with no Current Game;
-> the status bar says "Click New Game to start." `NewGameDialog` has no "?" button yet (F14) and Vs Computer is greyed out until F5.
+> **Build status (F5):** `GameManager` exists with `validateNames`, `startNewGame`, `hasGameInProgress`, `playSquare`,
+> `playComputerTurn`, `unfinishedGames`, and `computer`. `ComputerPlayer` does steps 2, 3, 4, 6 (step 5 is F5b, step 1 is F19).
+> `historyCompletedGames`, `recordIfFinished`, and the rest come with F6–F10. The app starts with no Current Game;
+> the status bar says "Click New Game to start." `NewGameDialog` has no "?" button yet (F14). In Vs Computer the O name
+> field is locked to "CPU". After the CPU moves, the status bar starts with what it did, e.g. "CPU blocked you at row 4, col 1 · Sam's turn (X) · Move 7".
 
 | Class | Responsibility |
 |---|---|

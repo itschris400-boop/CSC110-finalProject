@@ -58,6 +58,11 @@ public class Game {
         return !result.equals(IN_PROGRESS);
     }
 
+    // In Vs Computer the human is X, so the computer plays O's turns (D14).
+    public boolean isComputerTurn() {
+        return mode.equals(VS_COMPUTER) && getCurrentSymbol().equals("O") && !isOver();
+    }
+
     // Choice Turns are move 7, then every 3rd move: 7, 10, 13, 16... (D4)
     public boolean isChoiceTurn() {
         int move = getMoveNumber();

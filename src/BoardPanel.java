@@ -12,9 +12,11 @@ import javax.swing.Timer;
 
 // The Game tab: a New Game button, a 4x4 grid of square buttons, and a status bar.
 // It passes clicks to the GameManager and shows the result; it never decides a rule itself.
+// In Vs Computer it waits 1 second ("CPU is thinking…") and then asks the manager to play the CPU's turn (D20).
 // BEYOND CSC110: "extends JPanel" means BoardPanel is a kind of Swing panel (inheritance).
 public class BoardPanel extends JPanel {
     private static final int ERROR_MILLIS = 4000;
+    private static final int CPU_MILLIS = 1000;
     private static final Color NORMAL_SQUARE = Color.WHITE;
     private static final Color CHOICE_SQUARE = new Color(255, 248, 196); // light yellow (D21)
 
@@ -24,12 +26,17 @@ public class BoardPanel extends JPanel {
     private JLabel statusLabel;
     private boolean errorShowing;
     private Timer errorTimer;
+    private boolean cpuThinking;
+    private Timer cpuTimer;
+    private String lastCpuAction;
 
     public BoardPanel(GameManager manager, JFrame frame) {
         this.manager = manager;
         this.frame = frame;
         this.squareButtons = new JButton[Board.SIZE][Board.SIZE];
         this.errorShowing = false;
+        this.cpuThinking = false;
+        this.lastCpuAction = "";
 
         // BEYOND CSC110: a layout manager decides where Swing puts each part of the panel.
         setLayout(new BorderLayout(0, 8));
@@ -47,6 +54,9 @@ public class BoardPanel extends JPanel {
         // BEYOND CSC110: a Swing Timer runs code once after a delay; here it hides an error after 4 seconds.
         errorTimer = new Timer(ERROR_MILLIS, e -> clearError());
         errorTimer.setRepeats(false);
+        // BEYOND CSC110: a second Swing Timer gives the CPU its 1-second "thinking" pause before it moves.
+        cpuTimer = new Timer(CPU_MILLIS, e -> cpuTimerFired());
+        cpuTimer.setRepeats(false);
 
         refresh();
     }
@@ -75,7 +85,11 @@ public class BoardPanel extends JPanel {
         NewGameDialog dialog = new NewGameDialog(frame, manager);
         dialog.setVisible(true);
         if (dialog.wasStarted()) {
+            cpuTimer.stop();
+            cpuThinking = false;
+            lastCpuAction = "";
             clearError();
+            startCpuTurnIfNeeded();
         }
     }
 
@@ -100,13 +114,36 @@ public class BoardPanel extends JPanel {
     }
 
     // What a click does: the GameManager passes it to the Game, which decides whether it is a place or a delete, then we show an error or the new board.
+    // While the CPU is thinking, clicks do nothing (D20).
     private void squareClicked(int row, int col) {
+        if (cpuThinking) {
+            return;
+        }
         String error = manager.playSquare(row, col);
         if (error.equals("")) {
+            lastCpuAction = "";
             clearError();
+            startCpuTurnIfNeeded();
         } else {
             showError(error);
         }
+    }
+
+    // If it is now the CPU's turn, show "CPU is thinking…" and start the 1-second timer.
+    private void startCpuTurnIfNeeded() {
+        Game game = manager.getCurrentGame();
+        if (game != null && game.isComputerTurn()) {
+            cpuThinking = true;
+            cpuTimer.restart();
+            refresh();
+        }
+    }
+
+    // Runs when the 1-second pause ends: the CPU moves, and the status bar says what it did.
+    private void cpuTimerFired() {
+        cpuThinking = false;
+        lastCpuAction = manager.playComputerTurn();
+        refresh();
     }
 
     // Copies the board onto the buttons and updates the status bar and window title.
@@ -129,6 +166,9 @@ public class BoardPanel extends JPanel {
             }
         }
         String status = statusText(game);
+        if (!lastCpuAction.equals("")) {
+            status = lastCpuAction + " · " + status;
+        }
         if (!errorShowing) {
             setStatus(status, Color.BLACK);
         }
@@ -148,6 +188,9 @@ public class BoardPanel extends JPanel {
             return game.getOName() + " (O) wins!";
         } else if (result.equals(Game.DRAW)) {
             return "Draw! The board is full.";
+        }
+        if (cpuThinking) {
+            return "CPU is thinking…";
         }
         String name = game.getCurrentPlayerName();
         if (game.isForcedDelete()) {

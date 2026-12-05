@@ -166,3 +166,17 @@ You'll use these in your write-up and slides. Template:
   changes nothing. Swapping them would put the old game in two places at once (check first, then change).
   equals vs equalsIgnoreCase decides whether capitals matter.
 - **Next:** /build-feature F5 Computer opponent (steps 6 → 2 → 4 → 3), plus the "CPU did…" status message.
+
+## 2026-12-05 — Computer opponent (F5)
+- **Goal:** Make Vs Computer playable: the CPU wins if it can, deletes the Most Crucial Piece on a fork
+  (Choice Turn only), blocks a Threat, or else places randomly. A 1-second "CPU is thinking…" pause (D20).
+- **What I asked for:** /build-feature. Claude proposed a plan with 3 tests (win, block, fork-delete).
+- **How I steered / corrected Claude:**
+  - Before saying go, I asked what "on a tie the first one found (scanning row by row, top-left first)"
+    meant. Claude explained the tie rule and why it keeps the CPU predictable and testable. I kept it
+    as-is, then said "go".
+  - I asked Claude to launch the app, then tested it myself and reported everything working (manual tests 9, 10, 19).
+- **What I learned:** In makeMove the win check must come before the block check, otherwise the CPU would
+  block instead of taking a win (the takesTheWinningSquare test catches this). Only a *higher* count
+  replaces "best so far", so ties go to the first piece found.
+- **Next:** /build-feature F6 + F7: game record, and New Game keeping History.

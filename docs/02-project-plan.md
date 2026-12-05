@@ -37,7 +37,7 @@
 - [x] F2 Choice Turns: place-or-delete on move 7, 10, 13…; Forced Delete when the board is full; the board turns light yellow on a Choice Turn
 - [x] F3 Status bar: whose turn, move number, "Choice Turn!", Forced Delete message, result, what the CPU just did *(the CPU part is built with F5)*
 - [x] F4 Two Player mode with two names
-- [ ] F5 Computer opponent, steps 2, 3, 4, 6 (win, fork-delete, block, random). Step 1 is built with F19 *(D22)*
+- [x] F5 Computer opponent, steps 2, 3, 4, 6 (win, fork-delete, block, random). Step 1 is built with F19 *(D22)*
 - [ ] F6 New Game: keeps past results; a game in progress moves to Unfinished Games
 - [ ] F7 Game record: player names, mode, result, full move list (places **and** deletes)
 - [ ] F8 History screen: list of completed games, filter by player name or by mode
@@ -89,8 +89,8 @@
 | 6 | Try to delete on a normal turn (e.g. move 8) | Not allowed; message explains it isn't a Choice Turn |☑ |
 | 7 | Fill the board, ending on a normal turn, with no winner | "Draw" | ☐ |
 | 8 | Play a game with one delete, then fill the board with no winner so move 19 (a Choice Turn) starts on a full board | Forced Delete message; placing is blocked; I delete an O; O can only put it back; then "Draw" |☑ |
-| 9 | Vs Computer: leave a 3-in-a-line Threat open | Computer blocks it (or deletes on a Choice Turn with a fork) | ☐ |
-| 10 | Vs Computer: give the computer a winning square | Computer takes it and wins | ☐ |
+| 9 | Vs Computer: leave a 3-in-a-line Threat open | Computer blocks it (or deletes on a Choice Turn with a fork) | ☑ |
+| 10 | Vs Computer: give the computer a winning square | Computer takes it and wins | ☑ |
 | 11 | Finish a game, click New Game | New empty board; the finished game is in History | ☐ |
 | 12 | New Game in the middle of a game | Old game appears in **Unfinished Games**, not History; totals unchanged | ☐ |
 | 13 | History: filter by a player name, then by "Vs Computer" | Only matching games are shown | ☐ |
@@ -99,7 +99,7 @@
 | 16 | Close mid-game, reopen the app | Same board, same turn, same move number; next move works | ☐ |
 | 17 | Enter a blank name, two identical names, "CPU", or `a\|b` | Each is rejected with a clear message ("Sam" + "sam" is allowed; only exactly "CPU" is rejected, "cpu" is allowed, D28) | ☑ |
 | 18 | Fresh download → `bash run.sh` | Compiles; sample history appears | ☐ |
-| 19 | Vs Computer: click the board while the status bar says "CPU is thinking…" | Nothing happens; about 1 second later the CPU moves and it is my turn | ☐ |
+| 19 | Vs Computer: click the board while the status bar says "CPU is thinking…" | Nothing happens; about 1 second later the CPU moves and it is my turn | ☑ |
 | 20 | *(F21, stretch)* Mid-game, click Restart → Yes | Empty board with the same two players (X and O names unchanged) and the same mode; the old game is **not** in History or Unfinished, and Totals are unchanged | ☐ |
 
 ## Demo story (3–5 min)
