@@ -9,14 +9,17 @@ import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.JTextArea;
 import javax.swing.table.DefaultTableModel;
 
-// The History tab: a Completed / Unfinished switch (D18), Player and Mode filters, and a table of games.
+// The History tab: a Completed / Unfinished switch (D18), Player and Mode filters, a table of games,
+// and a Move Review box that lists the moves of the game picked in the table (F9).
 // It asks the GameManager for the lists and filters; it never decides a rule itself.
 // BEYOND CSC110: "extends JPanel" means HistoryPanel is a kind of Swing panel (inheritance).
 public class HistoryPanel extends JPanel {
     private static final String ALL = "All";
     private static final String NO_MATCH = "No games match.";
+    private static final String PICK_A_GAME = "Click a game to see its moves.";
     private static final String[] COLUMNS = {"#", "X", "O", "Mode", "Result", "Moves"};
 
     private GameManager manager;
@@ -25,6 +28,9 @@ public class HistoryPanel extends JPanel {
     private JComboBox<String> playerBox;
     private JComboBox<String> modeBox;
     private DefaultTableModel tableModel;
+    private JTable table;
+    private JTextArea reviewArea;
+    private ArrayList<Game> shownGames;
     private JLabel emptyLabel;
     private boolean refreshing;
 
@@ -37,6 +43,7 @@ public class HistoryPanel extends JPanel {
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         add(buildFilterBar(), BorderLayout.NORTH);
         add(buildTable(), BorderLayout.CENTER);
+        add(buildReviewBox(), BorderLayout.EAST);
         emptyLabel = new JLabel(" ");
         add(emptyLabel, BorderLayout.SOUTH);
         refresh();
@@ -78,8 +85,35 @@ public class HistoryPanel extends JPanel {
                 return false;
             }
         };
-        JTable table = new JTable(tableModel);
+        table = new JTable(tableModel);
+        // BEYOND CSC110: this lambda runs whenever the player clicks a different row in the table.
+        table.getSelectionModel().addListSelectionListener(e -> showReview());
         return new JScrollPane(table);
+    }
+
+    // The Move Review box: a read-only text area with a title border, beside the table.
+    private JScrollPane buildReviewBox() {
+        reviewArea = new JTextArea(PICK_A_GAME, 15, 21);
+        reviewArea.setEditable(false);
+        JScrollPane scroll = new JScrollPane(reviewArea);
+        scroll.setBorder(BorderFactory.createTitledBorder("Move Review"));
+        return scroll;
+    }
+
+    // Lists every move of the picked game, one per line, in the order they were played.
+    private void showReview() {
+        int row = table.getSelectedRow();
+        if (row < 0 || row >= shownGames.size()) {
+            reviewArea.setText(PICK_A_GAME);
+            return;
+        }
+        Game game = shownGames.get(row);
+        String text = game.getXName() + " (X) vs " + game.getOName() + " (O): " + game.getResultText() + "\n\n";
+        for (Move move : game.getMoves()) {
+            text = text + move.toString() + "\n";
+        }
+        reviewArea.setText(text);
+        reviewArea.setCaretPosition(0);
     }
 
     // Called when a dropdown changes. Skipped while refresh() is refilling the Player list.
@@ -94,7 +128,9 @@ public class HistoryPanel extends JPanel {
         refreshing = true;
         refillPlayerBox();
         refreshing = false;
-        fillTable(getShownGames());
+        shownGames = getShownGames();
+        fillTable(shownGames);
+        reviewArea.setText(PICK_A_GAME);
     }
 
     // Puts every player name in the Player dropdown, keeping the current choice if it still exists.

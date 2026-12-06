@@ -233,3 +233,20 @@ You'll use these in your write-up and slides. Template:
 - **What I learned:** I first thought the filter order changes the result. It doesn't: the second filter
   runs on the first filter's output, so only games that pass both are shown, in either order.
 - **Next:** /build-feature F9 Move review, then F10 (recheck manual test 12) and F12.
+
+## 2026-12-06 — Move review (F9)
+- **Goal:** Pick a past game on the History tab and see its moves in order, deletes included.
+- **What I asked for:** "go" on the F9 mini-plan (one file, `HistoryPanel`, no tests since it only displays
+  data). I agreed the review should also work on the Unfinished list.
+- **How I steered / corrected Claude:**
+  - I asked Claude to launch the app and ask me the test questions again. I ran the checks: the review, the
+    filter reset and the Unfinished list all worked.
+  - I said the box was too wide. Claude narrowed it from 24 to 16 columns, then I asked for about 5 more
+    (21), which looked right.
+  - I asked what Claude meant by the "second problem" and whether it was about resuming. Claude explained
+    that it happens during review: the bad code would read from the Completed list while Unfinished is
+    shown. My Resume idea (F18) will need the same `shownGames` lookup.
+- **What I learned:** The table and `shownGames` always hold the same games in the same order, so row *i* is
+  game *i*. Using the manager's full list would give the wrong game after filtering, or the wrong list
+  altogether on Unfinished.
+- **Next:** /build-feature F10 Totals (recheck manual test 12), then F12 before the Dec 7 freeze.

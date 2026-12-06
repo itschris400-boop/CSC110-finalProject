@@ -41,7 +41,7 @@
 - [x] F6 New Game: keeps past results; a game in progress moves to Unfinished Games
 - [x] F7 Game record: player names, mode, result, full move list (places **and** deletes)
 - [x] F8 History screen: list of completed games, filter by player name or by mode
-- [ ] F9 Move review: pick a past game and see its moves in order
+- [x] F9 Move review: pick a past game and see its moves in order
 - [ ] F10 W/L/D totals per player name
 - [x] F11 Autosave the unfinished game + history to `data/`, load on startup; ship a sample data file
 - [ ] F12 Clear messages: taken square, deleting your own piece, deleting an empty square, placing during a Forced Delete, bad names
@@ -94,7 +94,7 @@
 | 11 | Finish a game, click New Game | New empty board; the finished game is in History | ☑ |
 | 12 | New Game in the middle of a game | Old game appears in **Unfinished Games**, not History; totals unchanged | ☐ |
 | 13 | History: filter by a player name, then by "Vs Computer" | Only matching games are shown | ☑ |
-| 14 | Pick a past game → Review | Moves are listed in order, including deletes | ☐ |
+| 14 | Pick a past game → Review | Moves are listed in order, including deletes | ☑ |
 | 15 | Check totals after 2 wins + 1 draw for one name | Shows W 2 / L 0 / D 1; reopening the app doesn't double-count | ☐ |
 | 16 | Close mid-game, reopen the app | Same board, same turn, same move number; next move works | ☐ |
 | 17 | Enter a blank name, two identical names, "CPU", or `a\|b` | Each is rejected with a clear message ("Sam" + "sam" is allowed; only exactly "CPU" is rejected, "cpu" is allowed, D28) | ☑ |
