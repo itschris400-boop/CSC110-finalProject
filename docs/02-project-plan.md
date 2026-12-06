@@ -40,7 +40,7 @@
 - [x] F5 Computer opponent, steps 2, 3, 4, 6 (win, fork-delete, block, random). Step 1 is built with F19 *(D22)*
 - [x] F6 New Game: keeps past results; a game in progress moves to Unfinished Games
 - [x] F7 Game record: player names, mode, result, full move list (places **and** deletes)
-- [ ] F8 History screen: list of completed games, filter by player name or by mode
+- [x] F8 History screen: list of completed games, filter by player name or by mode
 - [ ] F9 Move review: pick a past game and see its moves in order
 - [ ] F10 W/L/D totals per player name
 - [x] F11 Autosave the unfinished game + history to `data/`, load on startup; ship a sample data file
@@ -91,9 +91,9 @@
 | 8 | Play a game with one delete, then fill the board with no winner so move 19 (a Choice Turn) starts on a full board | Forced Delete message; placing is blocked; I delete an O; O can only put it back; then "Draw" |☑ |
 | 9 | Vs Computer: leave a 3-in-a-line Threat open | Computer blocks it (or deletes on a Choice Turn with a fork) | ☑ |
 | 10 | Vs Computer: give the computer a winning square | Computer takes it and wins | ☑ |
-| 11 | Finish a game, click New Game | New empty board; the finished game is in History | ☐ |
+| 11 | Finish a game, click New Game | New empty board; the finished game is in History | ☑ |
 | 12 | New Game in the middle of a game | Old game appears in **Unfinished Games**, not History; totals unchanged | ☐ |
-| 13 | History: filter by a player name, then by "Vs Computer" | Only matching games are shown | ☐ |
+| 13 | History: filter by a player name, then by "Vs Computer" | Only matching games are shown | ☑ |
 | 14 | Pick a past game → Review | Moves are listed in order, including deletes | ☐ |
 | 15 | Check totals after 2 wins + 1 draw for one name | Shows W 2 / L 0 / D 1; reopening the app doesn't double-count | ☐ |
 | 16 | Close mid-game, reopen the app | Same board, same turn, same move number; next move works | ☐ |

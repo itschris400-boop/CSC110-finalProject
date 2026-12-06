@@ -217,3 +217,19 @@ You'll use these in your write-up and slides. Template:
 - **What I learned:** load() rebuilds each game by replaying its moves through place/delete, so the board,
   turn and result always agree, and a line with an illegal move gets rejected.
 - **Next:** /build-feature F8 History screen + filters, then F9, F10, F12 before the Dec 7 feature freeze.
+
+## 2026-12-06 — History screen + filters (F8)
+- **Goal:** A History tab that lists completed and unfinished games, filtered by player name or by mode.
+- **What I asked for:** "How many Must features are left?", then a time estimate per feature to check I could
+  do 2 today and 2 tomorrow and still make the Dec 7 freeze. Then "go" on the F8 mini-plan.
+- **How I steered / corrected Claude:**
+  - I asked for the "No games match." message that Claude had only offered as an option.
+  - I asked Claude to launch the app and give me a checklist of what to test. I ran all 7 checks and
+    reported the results.
+  - I questioned whether a game should only move to Unfinished when a new game is actually created. Claude
+    confirmed this was intentional (D10, D19: every game is in exactly one place).
+  - I asked to tick manual tests 11 and 12. Claude ticked 11 but kept 12 open, because its "totals
+    unchanged" part can't be tested until F10.
+- **What I learned:** I first thought the filter order changes the result. It doesn't: the second filter
+  runs on the first filter's output, so only games that pass both are shown, in either order.
+- **Next:** /build-feature F9 Move review, then F10 (recheck manual test 12) and F12.

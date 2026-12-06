@@ -147,6 +147,22 @@ public class Game {
         }
     }
 
+    // The result in words for the History table, e.g. "Sam (X) wins", "Draw", or "In progress".
+    public String getResultText() {
+        if (result.equals(X_WINS)) {
+            return xName + " (X) wins";
+        }
+        if (result.equals(O_WINS)) {
+            return oName + " (O) wins";
+        }
+        return result;
+    }
+
+    // True if this name played X or O in this game (exact capitals, D28). Used by the History filter.
+    public boolean hasPlayer(String name) {
+        return xName.equals(name) || oName.equals(name);
+    }
+
     public String getXName() {
         return xName;
     }

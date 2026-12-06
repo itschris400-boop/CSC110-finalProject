@@ -154,7 +154,8 @@ The move number and whose turn it is are **calculated from `moves.size()`**, not
 | `place(row, col)` → `String` | checks: game not over, in bounds, not a Forced Delete, square empty. Then places, adds a Move, updates the result |
 | `delete(row, col)` → `String` | checks: game not over, in bounds, is a Choice Turn, square not empty, square has an **opponent** piece. Then removes it, adds a Move, updates the result |
 | `updateResult()` (private) | a winner → `X_WINS`/`O_WINS`. Board full and the next turn is not a Choice Turn → `DRAW` |
-| `hasPlayer(name)` → `boolean` | used by filters and totals |
+| `hasPlayer(name)` → `boolean` | used by filters and totals (exact capitals, D28) |
+| `getResultText()` → `String` | result in words for the History table: `"Sam (X) wins"`, `"Draw"`, `"In progress"` |
 | getters: names, mode, result, `getBoard()`, `getMoves()` | |
 
 Error messages (returned as Strings, D15): `"That square is taken."` ·
@@ -225,6 +226,7 @@ Constant: `CPU_NAME = "CPU"`.
 | `recordIfFinished()` (private) | if the Current Game just ended → add it to `historyCompletedGames` |
 | `resumeGame(int index)` → `String` | **Should (F18):** remove that game from `unfinishedGames`; Current Game (if it has moves) goes there; resumed game becomes current (D13) |
 | `filterByPlayer(list, name)` / `filterByMode(list, mode)` → `ArrayList<Game>` | new list of matching games (works on either list) |
+| `getPlayerNames()` → `ArrayList<String>` | every name in History and Unfinished Games, once each, for the Player filter |
 | `getTotals()` → `ArrayList<PlayerTotals>` | count from `historyCompletedGames` every time (never saved, so never double-counted) |
 | `restartCurrentGame()` | **Could (F21):** replaces the Current Game with a new Game with the same names and mode. The old game goes into **neither** list, so it never counts in Totals (D25) |
 | `clearCompletedGames()` / `clearUnfinishedGames()` | D16; never touches `currentGame` |
@@ -249,9 +251,12 @@ returning a new `ArrayList`, validation returning messages, `null` checks.
 `try/catch` are marked `// BEYOND CSC110:`.
 
 ### UI classes (Swing — all marked `// BEYOND CSC110:`)
-> **Build status (F7):** `GameManager` exists with `validateNames`, `startNewGame`, `hasGameInProgress`, `playSquare`,
+> **Build status (F8):** `HistoryPanel` shows the Completed / Unfinished switch, Player and Mode filters, and the games table
+> (# · X · O · Mode · Result · Moves). Move Review (F9), Totals (F10), Resume (F18), and Clear Data (F13) are not built yet.
+>
+> **Earlier status (F7):** `GameManager` exists with `validateNames`, `startNewGame`, `hasGameInProgress`, `playSquare`,
 > `playComputerTurn`, `recordIfFinished`, `historyCompletedGames`, `unfinishedGames`, and `computer`. `ComputerPlayer` does steps 2, 3, 4, 6 (step 5 is F5b, step 1 is F19).
-> Filters, totals, resume, and clear come with F8–F10, F13, F18. History isn't shown in the UI until F8. The app starts with no Current Game;
+> Totals, resume, and clear come with F10, F13, F18. The app starts with no Current Game;
 > the status bar says "Click New Game to start." `NewGameDialog` has no "?" button yet (F14). In Vs Computer the O name
 > field is locked to "CPU". After the CPU moves, the status bar starts with what it did, e.g. "CPU blocked you at row 4, col 1 · Sam's turn (X) · Move 7".
 

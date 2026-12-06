@@ -83,6 +83,44 @@ public class GameManager {
         }
     }
 
+    // Returns a new list with only the games that this name played in (works on either list).
+    public ArrayList<Game> filterByPlayer(ArrayList<Game> games, String name) {
+        ArrayList<Game> matches = new ArrayList<Game>();
+        for (Game game : games) {
+            if (game.hasPlayer(name)) {
+                matches.add(game);
+            }
+        }
+        return matches;
+    }
+
+    // Returns a new list with only the games played in this mode (Game.TWO_PLAYER or Game.VS_COMPUTER).
+    public ArrayList<Game> filterByMode(ArrayList<Game> games, String mode) {
+        ArrayList<Game> matches = new ArrayList<Game>();
+        for (Game game : games) {
+            if (game.getMode().equals(mode)) {
+                matches.add(game);
+            }
+        }
+        return matches;
+    }
+
+    // Every player name in History and Unfinished Games, each listed once, for the Player filter.
+    public ArrayList<String> getPlayerNames() {
+        ArrayList<String> names = new ArrayList<String>();
+        ArrayList<Game> allGames = new ArrayList<Game>(historyCompletedGames);
+        allGames.addAll(unfinishedGames);
+        for (Game game : allGames) {
+            if (!names.contains(game.getXName())) {
+                names.add(game.getXName());
+            }
+            if (!names.contains(game.getOName())) {
+                names.add(game.getOName());
+            }
+        }
+        return names;
+    }
+
     // The next three are used only by GameFileStore.load to put saved games back where they were.
     public void setCurrentGame(Game game) {
         currentGame = game;

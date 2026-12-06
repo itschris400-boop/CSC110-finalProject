@@ -1,10 +1,13 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
+import java.util.ArrayList;
+
 import org.junit.jupiter.api.Test;
 
 // Tests the GameManager's name rules (D8, D28), that a valid New Game becomes the Current Game,
-// and that each game ends up in exactly one place: History, Unfinished Games, or current (F6, F7).
+// that each game ends up in exactly one place: History, Unfinished Games, or current (F6, F7),
+// and that the History filters keep only the matching games (F8).
 public class GameManagerTest {
 
     @Test
@@ -61,5 +64,26 @@ public class GameManagerTest {
         manager.startNewGame("Sam", "Alex", Game.TWO_PLAYER);
         assertEquals(1, manager.getHistoryCompletedGames().size());
         assertEquals(0, manager.getUnfinishedGames().size());
+    }
+
+    @Test
+    void filterByPlayerKeepsOnlyThatPlayersGames() {
+        GameManager manager = new GameManager();
+        manager.addCompletedGame(new Game("Sam", "Alex", Game.TWO_PLAYER));
+        manager.addCompletedGame(new Game("Jo", "Sam", Game.TWO_PLAYER));
+        manager.addCompletedGame(new Game("Alex", "Jo", Game.TWO_PLAYER));
+        ArrayList<Game> samGames = manager.filterByPlayer(manager.getHistoryCompletedGames(), "Sam");
+        assertEquals(2, samGames.size());
+        assertEquals(0, manager.filterByPlayer(manager.getHistoryCompletedGames(), "sam").size());
+    }
+
+    @Test
+    void filterByModeKeepsOnlyThatMode() {
+        GameManager manager = new GameManager();
+        manager.addCompletedGame(new Game("Sam", "Alex", Game.TWO_PLAYER));
+        manager.addCompletedGame(new Game("Sam", GameManager.CPU_NAME, Game.VS_COMPUTER));
+        ArrayList<Game> cpuGames = manager.filterByMode(manager.getHistoryCompletedGames(), Game.VS_COMPUTER);
+        assertEquals(1, cpuGames.size());
+        assertEquals(Game.VS_COMPUTER, cpuGames.get(0).getMode());
     }
 }
