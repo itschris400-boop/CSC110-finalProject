@@ -250,3 +250,20 @@ You'll use these in your write-up and slides. Template:
   game *i*. Using the manager's full list would give the wrong game after filtering, or the wrong list
   altogether on Unfinished.
 - **Next:** /build-feature F10 Totals (recheck manual test 12), then F12 before the Dec 7 freeze.
+
+## 2026-12-07 — Totals per player (F10)
+- **Goal:** Show each player's Wins / Losses / Draws from completed games on the History tab.
+- **What I asked for:** "yes" on the F10 mini-plan (new `PlayerTotals` class, `GameManager.getTotals()`, a
+  Totals table in `HistoryPanel`, 3 tests).
+- **How I steered / corrected Claude:**
+  - I asked Claude to launch the app and give me a checklist. I worked through all 8 checks, including
+    closing and reopening the app: the Totals matched exactly, so nothing double-counts.
+  - I asked whether names from unfinished games being missing from Totals was a bug, and what check 7 was
+    really testing. Claude explained this is intended: `getTotals()` only reads `historyCompletedGames`.
+    That check also passed manual test 12.
+  - I asked whether we had to finish tonight. Claude checked the deadlines: freeze is Dec 7, final is Dec 9,
+    and F12 is the last Must item.
+- **What I learned:** Totals are calculated from one source (the completed games) and never stored. Each game
+  is in that list once and `getTotals()` starts from zero every time, so a game can't be counted twice, even
+  after reopening the app.
+- **Next:** /build-feature F12 (clear messages) before the freeze.

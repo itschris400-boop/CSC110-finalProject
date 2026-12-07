@@ -42,7 +42,7 @@
 - [x] F7 Game record: player names, mode, result, full move list (places **and** deletes)
 - [x] F8 History screen: list of completed games, filter by player name or by mode
 - [x] F9 Move review: pick a past game and see its moves in order
-- [ ] F10 W/L/D totals per player name
+- [x] F10 W/L/D totals per player name
 - [x] F11 Autosave the unfinished game + history to `data/`, load on startup; ship a sample data file
 - [ ] F12 Clear messages: taken square, deleting your own piece, deleting an empty square, placing during a Forced Delete, bad names
 ### Should (makes it good)
@@ -92,7 +92,7 @@
 | 9 | Vs Computer: leave a 3-in-a-line Threat open | Computer blocks it (or deletes on a Choice Turn with a fork) | ☑ |
 | 10 | Vs Computer: give the computer a winning square | Computer takes it and wins | ☑ |
 | 11 | Finish a game, click New Game | New empty board; the finished game is in History | ☑ |
-| 12 | New Game in the middle of a game | Old game appears in **Unfinished Games**, not History; totals unchanged | ☐ |
+| 12 | New Game in the middle of a game | Old game appears in **Unfinished Games**, not History; totals unchanged | ☑ |
 | 13 | History: filter by a player name, then by "Vs Computer" | Only matching games are shown | ☑ |
 | 14 | Pick a past game → Review | Moves are listed in order, including deletes | ☑ |
 | 15 | Check totals after 2 wins + 1 draw for one name | Shows W 2 / L 0 / D 1; reopening the app doesn't double-count | ☐ |

@@ -1,4 +1,5 @@
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.util.ArrayList;
 import javax.swing.BorderFactory;
@@ -13,7 +14,7 @@ import javax.swing.JTextArea;
 import javax.swing.table.DefaultTableModel;
 
 // The History tab: a Completed / Unfinished switch (D18), Player and Mode filters, a table of games,
-// and a Move Review box that lists the moves of the game picked in the table (F9).
+// a Move Review box that lists the moves of the game picked in the table (F9), and a Totals table (F10).
 // It asks the GameManager for the lists and filters; it never decides a rule itself.
 // BEYOND CSC110: "extends JPanel" means HistoryPanel is a kind of Swing panel (inheritance).
 public class HistoryPanel extends JPanel {
@@ -21,6 +22,8 @@ public class HistoryPanel extends JPanel {
     private static final String NO_MATCH = "No games match.";
     private static final String PICK_A_GAME = "Click a game to see its moves.";
     private static final String[] COLUMNS = {"#", "X", "O", "Mode", "Result", "Moves"};
+    private static final String[] TOTALS_COLUMNS = {"Name", "W", "L", "D"};
+    private static final String NO_COMPLETED = "No completed games.";
 
     private GameManager manager;
     private JRadioButton completedButton;
@@ -30,6 +33,7 @@ public class HistoryPanel extends JPanel {
     private DefaultTableModel tableModel;
     private JTable table;
     private JTextArea reviewArea;
+    private DefaultTableModel totalsModel;
     private ArrayList<Game> shownGames;
     private JLabel emptyLabel;
     private boolean refreshing;
@@ -43,7 +47,7 @@ public class HistoryPanel extends JPanel {
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         add(buildFilterBar(), BorderLayout.NORTH);
         add(buildTable(), BorderLayout.CENTER);
-        add(buildReviewBox(), BorderLayout.EAST);
+        add(buildRightSide(), BorderLayout.EAST);
         emptyLabel = new JLabel(" ");
         add(emptyLabel, BorderLayout.SOUTH);
         refresh();
@@ -91,6 +95,44 @@ public class HistoryPanel extends JPanel {
         return new JScrollPane(table);
     }
 
+    // The right side of the tab: Move Review on top, Totals underneath.
+    private JPanel buildRightSide() {
+        JPanel side = new JPanel(new BorderLayout(0, 8));
+        side.add(buildReviewBox(), BorderLayout.CENTER);
+        side.add(buildTotalsBox(), BorderLayout.SOUTH);
+        return side;
+    }
+
+    // The Totals table (Name, W, L, D). It always uses every completed game, not the filters.
+    private JScrollPane buildTotalsBox() {
+        totalsModel = new DefaultTableModel(TOTALS_COLUMNS, 0) {
+            // BEYOND CSC110: this small override stops players from typing into the table cells.
+            public boolean isCellEditable(int row, int col) {
+                return false;
+            }
+        };
+        JScrollPane scroll = new JScrollPane(new JTable(totalsModel));
+        scroll.setBorder(BorderFactory.createTitledBorder("Totals (completed games only)"));
+        // BEYOND CSC110: a preferred size tells the layout how big to make this box.
+        scroll.setPreferredSize(new Dimension(240, 150));
+        return scroll;
+    }
+
+    // One row per player name from GameManager.getTotals, or a single "No completed games." row.
+    private void fillTotals() {
+        totalsModel.setRowCount(0);
+        ArrayList<PlayerTotals> totals = manager.getTotals();
+        if (totals.size() == 0) {
+            Object[] row = {NO_COMPLETED, "", "", ""};
+            totalsModel.addRow(row);
+        }
+        for (PlayerTotals playerTotals : totals) {
+            Object[] row = {playerTotals.getName(), playerTotals.getWins(),
+                    playerTotals.getLosses(), playerTotals.getDraws()};
+            totalsModel.addRow(row);
+        }
+    }
+
     // The Move Review box: a read-only text area with a title border, beside the table.
     private JScrollPane buildReviewBox() {
         reviewArea = new JTextArea(PICK_A_GAME, 15, 21);
@@ -123,13 +165,14 @@ public class HistoryPanel extends JPanel {
         }
     }
 
-    // Reloads the Player list and the table from the manager. MainWindow calls this when the tab opens.
+    // Reloads the Player list, the games table, and the Totals from the manager. MainWindow calls this when the tab opens.
     public void refresh() {
         refreshing = true;
         refillPlayerBox();
         refreshing = false;
         shownGames = getShownGames();
         fillTable(shownGames);
+        fillTotals();
         reviewArea.setText(PICK_A_GAME);
     }
 

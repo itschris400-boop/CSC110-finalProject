@@ -251,8 +251,8 @@ returning a new `ArrayList`, validation returning messages, `null` checks.
 `try/catch` are marked `// BEYOND CSC110:`.
 
 ### UI classes (Swing — all marked `// BEYOND CSC110:`)
-> **Build status (F8):** `HistoryPanel` shows the Completed / Unfinished switch, Player and Mode filters, and the games table
-> (# · X · O · Mode · Result · Moves). Clicking a row fills a Move Review box (F9) with every move in order, deletes included; it works on both lists. Totals (F10), Resume (F18), and Clear Data (F13) are not built yet.
+> **Build status (F10):** `HistoryPanel` shows the Completed / Unfinished switch, Player and Mode filters, and the games table
+> (# · X · O · Mode · Result · Moves). Clicking a row fills a Move Review box (F9) with every move in order, deletes included; it works on both lists. Under it, a Totals table (Name · W · L · D) built from `GameManager.getTotals()` over all completed games (filters do not change it). Resume (F18) and Clear Data (F13) are not built yet.
 >
 > **Earlier status (F7):** `GameManager` exists with `validateNames`, `startNewGame`, `hasGameInProgress`, `playSquare`,
 > `playComputerTurn`, `recordIfFinished`, `historyCompletedGames`, `unfinishedGames`, and `computer`. `ComputerPlayer` does steps 2, 3, 4, 6 (step 5 is F5b, step 1 is F19).

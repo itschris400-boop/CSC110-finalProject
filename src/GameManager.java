@@ -121,6 +121,39 @@ public class GameManager {
         return names;
     }
 
+    // W/L/D for every name in History, counted fresh each time from the completed games only.
+    // Totals are never saved, so a game can never be counted twice. Unfinished Games don't count.
+    public ArrayList<PlayerTotals> getTotals() {
+        ArrayList<PlayerTotals> totals = new ArrayList<PlayerTotals>();
+        for (Game game : historyCompletedGames) {
+            PlayerTotals x = findOrAddTotals(totals, game.getXName());
+            PlayerTotals o = findOrAddTotals(totals, game.getOName());
+            if (game.getResult().equals(Game.X_WINS)) {
+                x.addWin();
+                o.addLoss();
+            } else if (game.getResult().equals(Game.O_WINS)) {
+                o.addWin();
+                x.addLoss();
+            } else if (game.getResult().equals(Game.DRAW)) {
+                x.addDraw();
+                o.addDraw();
+            }
+        }
+        return totals;
+    }
+
+    // Returns this name's totals from the list, adding a new all-zero one first if the name isn't there yet.
+    private PlayerTotals findOrAddTotals(ArrayList<PlayerTotals> totals, String name) {
+        for (PlayerTotals playerTotals : totals) {
+            if (playerTotals.getName().equals(name)) {
+                return playerTotals;
+            }
+        }
+        PlayerTotals newTotals = new PlayerTotals(name);
+        totals.add(newTotals);
+        return newTotals;
+    }
+
     // The next three are used only by GameFileStore.load to put saved games back where they were.
     public void setCurrentGame(Game game) {
         currentGame = game;
