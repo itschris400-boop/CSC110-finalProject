@@ -87,7 +87,7 @@
 | 4 | Play to move 7 | Board turns yellow; status says "Sam's Choice Turn: place or delete · Move 7"; deleting an O works |☑ |
 | 5 | On a Choice Turn, try to delete your own piece | Message "You can only delete your opponent's pieces" |☑ |
 | 6 | Try to delete on a normal turn (e.g. move 8) | Not allowed; message explains it isn't a Choice Turn |☑ |
-| 7 | Fill the board, ending on a normal turn, with no winner | "Draw" | ☐ |
+| 7 | Fill the board, ending on a normal turn, with no winner | "Draw" | ☑ |
 | 8 | Play a game with one delete, then fill the board with no winner so move 19 (a Choice Turn) starts on a full board | Forced Delete message; placing is blocked; I delete an O; O can only put it back; then "Draw" |☑ |
 | 9 | Vs Computer: leave a 3-in-a-line Threat open | Computer blocks it (or deletes on a Choice Turn with a fork) | ☑ |
 | 10 | Vs Computer: give the computer a winning square | Computer takes it and wins | ☑ |
@@ -95,10 +95,10 @@
 | 12 | New Game in the middle of a game | Old game appears in **Unfinished Games**, not History; totals unchanged | ☑ |
 | 13 | History: filter by a player name, then by "Vs Computer" | Only matching games are shown | ☑ |
 | 14 | Pick a past game → Review | Moves are listed in order, including deletes | ☑ |
-| 15 | Check totals after 2 wins + 1 draw for one name | Shows W 2 / L 0 / D 1; reopening the app doesn't double-count | ☐ |
-| 16 | Close mid-game, reopen the app | Same board, same turn, same move number; next move works | ☐ |
+| 15 | Check totals after 2 wins + 1 draw for one name | Shows W 2 / L 0 / D 1; reopening the app doesn't double-count | ☑ |
+| 16 | Close mid-game, reopen the app | Same board, same turn, same move number; next move works | ☑ |
 | 17 | Enter a blank name, two identical names, "CPU", or `a\|b` | Each is rejected with a clear message ("Sam" + "sam" is allowed; only exactly "CPU" is rejected, "cpu" is allowed, D28) | ☑ |
-| 18 | Fresh download → `bash run.sh` | Compiles; sample history appears | ☐ |
+| 18 | Fresh download → `bash run.sh` | Compiles; sample history appears | ☑ |
 | 19 | Vs Computer: click the board while the status bar says "CPU is thinking…" | Nothing happens; about 1 second later the CPU moves and it is my turn | ☑ |
 | 20 | *(F21, stretch)* Mid-game, click Restart → Yes | Empty board with the same two players (X and O names unchanged) and the same mode; the old game is **not** in History or Unfinished, and Totals are unchanged | ☐ |
 
