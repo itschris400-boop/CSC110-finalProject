@@ -267,3 +267,19 @@ You'll use these in your write-up and slides. Template:
   is in that list once and `getTotals()` starts from zero every time, so a game can't be counted twice, even
   after reopening the app.
 - **Next:** /build-feature F12 (clear messages) before the freeze.
+
+## 2026-12-07 — Clear messages (F12)
+- **Goal:** Finish F12, the last Must feature, before the Dec 7 freeze.
+- **What I asked for:** "go" on the mini-plan. Claude found that every F12 message was already built and
+  tested except "There is no piece there to delete.", and added one test for it
+  (`deletingAnEmptySquareIsRejected`). No app code changed.
+- **How I steered / corrected Claude:**
+  - I asked whether clicking an empty square now shows "no piece to delete" and whether Claude had added that
+    code. Claude said no: a click on an empty square always places (`Game.play`), and that message is only a
+    safety check inside `Game.delete()`. I decided to keep the game working as it is (D4: place or delete
+    on a Choice Turn).
+- **What I learned:** A test can check a model method directly, even a path no click in the app can reach.
+  The test passed straight away because the rule already existed from F2. It locks in that rule rather than
+  proving new code works.
+- **Next:** All Must features are done. Next, Should items: F14 "?" name-rules button or F15 highlight the
+  winning squares.

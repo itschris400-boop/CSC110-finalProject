@@ -85,6 +85,20 @@ public class GameTest {
     }
 
     @Test
+    void deletingAnEmptySquareIsRejected() {
+        Game game = new Game("Sam", "Alex", Game.TWO_PLAYER);
+        // Six places in row 0 and row 1, so move 7 is X's Choice Turn.
+        for (int col = 0; col < 3; col++) {
+            game.place(0, col); // X
+            game.place(1, col); // O
+        }
+
+        assertTrue(game.isChoiceTurn());
+        assertEquals("There is no piece there to delete.", game.delete(3, 3));
+        assertEquals(7, game.getMoveNumber());
+    }
+
+    @Test
     void fullBoardOnChoiceTurnIsForcedDeleteNotDraw() {
         Game game = new Game("Sam", "Alex", Game.TWO_PLAYER);
         // Ends as   X X O O / O O X X / X X O O / O O X X   (no 4 in a Line).
