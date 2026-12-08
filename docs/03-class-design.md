@@ -179,7 +179,7 @@ Error messages (returned as Strings, D15): `"That square is taken."` ·
 | `findCompletingSquare(board, symbol)` → `int` | square that finishes a Threat for `symbol`, or -1 (step 2 with `"O"`, step 4 with `"X"`) |
 | `countThreats(board, symbol)` → `int` | number of Threats `symbol` has (step 3: 2+ means delete) |
 | `findMostCrucialPiece(board, symbol)` → `int` | the piece of `symbol` in the most of its Open Lines; first one found wins ties (steps 1, 3) |
-| `findExtendSquare(board, symbol)` → `int` | an empty square in the Open Line with the most `symbol` pieces, or -1 (step 5) |
+| `findExtendSquare(board, symbol)` → `int` | an empty square in the Open Line with the most `symbol` pieces, or -1 (step 5). Ties: first Line found; square: first empty in that Line |
 | `findRandomEmpty(board)` → `int` | any empty square (step 6) |
 
 **CSC110 concepts shown:** loops over Lines and squares, counting and "best so far" patterns, `-1` as "not found", methods that call methods.
@@ -255,7 +255,7 @@ returning a new `ArrayList`, validation returning messages, `null` checks.
 > (# · X · O · Mode · Result · Moves). Clicking a row fills a Move Review box (F9) with every move in order, deletes included; it works on both lists. Under it, a Totals table (Name · W · L · D) built from `GameManager.getTotals()` over all completed games (filters do not change it). Resume (F18) and Clear Data (F13) are not built yet.
 >
 > **Earlier status (F7):** `GameManager` exists with `validateNames`, `startNewGame`, `hasGameInProgress`, `playSquare`,
-> `playComputerTurn`, `recordIfFinished`, `historyCompletedGames`, `unfinishedGames`, and `computer`. `ComputerPlayer` does steps 2, 3, 4, 6 (step 5 is F5b, step 1 is F19).
+> `playComputerTurn`, `recordIfFinished`, `historyCompletedGames`, `unfinishedGames`, and `computer`. `ComputerPlayer` does steps 2–6 (step 5 added with F5b; step 1 is F19).
 > Totals, resume, and clear come with F10, F13, F18. The app starts with no Current Game;
 > the status bar says "Click New Game to start." `NewGameDialog` has no "?" button yet (F14). In Vs Computer the O name
 > field is locked to "CPU". After the CPU moves, the status bar starts with what it did, e.g. "CPU blocked you at row 4, col 1 · Sam's turn (X) · Move 7".

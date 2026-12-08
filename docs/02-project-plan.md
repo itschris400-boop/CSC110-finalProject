@@ -46,7 +46,7 @@
 - [x] F11 Autosave the unfinished game + history to `data/`, load on startup; ship a sample data file
 - [x] F12 Clear messages: taken square, deleting your own piece, deleting an empty square, placing during a Forced Delete, bad names
 ### Should (makes it good)
-- [ ] F5b Computer step 5 (extend its best Open Line)
+- [x] F5b Computer step 5 (extend its best Open Line)
 - [ ] F13 Clear Data button: choose completed, unfinished, or both, with a confirm that names the count *(D16)*
 - [ ] F14 "?" name-rules button
 - [ ] F15 Highlight the 4 winning squares
@@ -101,6 +101,7 @@
 | 18 | Fresh download → `bash run.sh` | Compiles; sample history appears | ☑ |
 | 19 | Vs Computer: click the board while the status bar says "CPU is thinking…" | Nothing happens; about 1 second later the CPU moves and it is my turn | ☑ |
 | 20 | *(F21, stretch)* Mid-game, click Restart → Yes | Empty board with the same two players (X and O names unchanged) and the same mode; the old game is **not** in History or Unfinished, and Totals are unchanged | ☐ |
+| 21 | *(F5b)* Vs Computer: make harmless moves, then put an X in the CPU's line | Status says "CPU built a line at…"; the new O lines up with its others in a line with no X; after I block, it builds a different line; it still blocks/wins before building | ☑ |
 
 ## Demo story (3–5 min)
 1. Show History with the sample data and the per-player totals. *(test 15)*

@@ -1,7 +1,7 @@
 import java.util.Random;
 
 // Chooses and plays the computer's move by going down the D7 list in order:
-// win, delete the Most Crucial Piece on a fork (Choice Turn only), block, then a random square.
+// win, delete the Most Crucial Piece on a fork (Choice Turn only), block, extend, then a random square.
 // Squares are passed around as one number 0-15 (row * 4 + col), with -1 meaning "none".
 public class ComputerPlayer {
     private Random random;
@@ -33,6 +33,11 @@ public class ComputerPlayer {
         if (square != -1) {
             game.place(square / Board.SIZE, square % Board.SIZE);
             return "CPU blocked you at " + squareText(square);
+        }
+        square = findExtendSquare(board, me);
+        if (square != -1) {
+            game.place(square / Board.SIZE, square % Board.SIZE);
+            return "CPU built a line at " + squareText(square);
         }
         square = findRandomEmpty(board);
         game.place(square / Board.SIZE, square % Board.SIZE);
@@ -83,6 +88,26 @@ public class ComputerPlayer {
         return bestSquare;
     }
 
+    // An empty square in the Open Line (no pieces of the other player) with the most "symbol" pieces, or -1
+    // if no Open Line has any. Ties go to the first Line found; the square is that Line's first empty one (step 5).
+    public int findExtendSquare(Board board, String symbol) {
+        String other = otherSymbol(symbol);
+        int bestLine = -1;
+        int bestCount = 0;
+        for (int line = 0; line < Board.LINE_COUNT; line++) {
+            int count = board.countInLine(line, symbol);
+            boolean open = board.countInLine(line, other) == 0;
+            if (open && count > bestCount && board.findEmptyInLine(line) != -1) {
+                bestCount = count;
+                bestLine = line;
+            }
+        }
+        if (bestLine == -1) {
+            return -1;
+        }
+        return board.findEmptyInLine(bestLine);
+    }
+
     // Picks any empty square at random: counts the empty squares, picks a number, then walks to that one.
     public int findRandomEmpty(Board board) {
         int emptyCount = 0;
@@ -105,10 +130,7 @@ public class ComputerPlayer {
 
     // How many Open Lines for "symbol" (Lines with none of the other player's pieces) pass through this square.
     private int countOpenLinesThrough(Board board, int row, int col, String symbol) {
-        String other = "X";
-        if (symbol.equals("X")) {
-            other = "O";
-        }
+        String other = otherSymbol(symbol);
         int count = 0;
         for (int line = 0; line < Board.LINE_COUNT; line++) {
             if (board.countInLine(line, other) == 0 && lineHasSquare(board, line, row, col)) {
@@ -116,6 +138,14 @@ public class ComputerPlayer {
             }
         }
         return count;
+    }
+
+    // The opposite symbol: "X" gives "O", and "O" gives "X".
+    private String otherSymbol(String symbol) {
+        if (symbol.equals("X")) {
+            return "O";
+        }
+        return "X";
     }
 
     // True if the square (row, col) is one of the 4 squares in this Line.

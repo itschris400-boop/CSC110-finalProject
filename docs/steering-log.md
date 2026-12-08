@@ -283,3 +283,23 @@ You'll use these in your write-up and slides. Template:
   proving new code works.
 - **Next:** All Must features are done. Next, Should items: F14 "?" name-rules button or F15 highlight the
   winning squares.
+
+## 2026-12-08 — Computer step 5: Extend (F5b)
+- **Goal:** First Should feature after the freeze. The CPU builds its best Open Line instead of placing randomly.
+- **What I asked for:** "go" on the mini-plan. I accepted Claude's suggested rules: ties go to the first Line
+  found, and the CPU places on the first empty square in that Line. Claude added `ComputerPlayer.findExtendSquare`
+  plus 2 tests (`extendsOpenLineWithMostCpuPieces`, `ignoresLinesWithPlayerPieces`). Claude's first version of the
+  second test was wrong: two O's also lined up on a diagonal. Claude fixed the test, not the code.
+- **How I steered / corrected Claude:**
+  - I asked Claude to show the actual method code in the chat and explain it in CSC110 terms.
+  - On the Check yourself question I said "don't tell me the answer" and asked for a visual. Claude gave a board
+    diagram and a table tracing the loop line by line, then hints instead of answers.
+  - When the hints weren't clear, I asked "what exactly is being asked?" Claude broke Part 2 into two small steps.
+  - I asked Claude to open the app and give me checks. I ran all 6 and everything worked. Claude added manual
+    test #21.
+  - I asked for the best-so-far loop again, more simply. Claude used a "tallest person in a line" comparison.
+- **What I learned:** The "best so far" pattern: start at "nothing found" (`bestLine = -1`, `bestCount = 0`),
+  replace only when something is strictly better (`>`), and read the winner after the loop. Using `>` means ties
+  go to the first line. Starting `bestCount` at 0 means a line needs at least one CPU piece; otherwise the method
+  returns -1 and the CPU places randomly.
+- **Next:** Another Should item: F14 "?" name-rules button, or F15 highlight the winning squares.

@@ -4,7 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 // Tests the computer's choices (D7): it takes a win before anything else, blocks a Threat,
-// and on a Choice Turn deletes the player's Most Crucial Piece when the player has 2+ Threats.
+// on a Choice Turn deletes the player's Most Crucial Piece when the player has 2+ Threats,
+// and otherwise extends its best Open Line.
 public class ComputerPlayerTest {
 
     // Plays a list of squares in order, written as {row, col} pairs.
@@ -47,5 +48,29 @@ public class ComputerPlayerTest {
         assertEquals(Board.EMPTY, game.getBoard().getSquare(0, 0));
         Move last = game.getMoves().get(game.getMoves().size() - 1);
         assertTrue(last.isDelete());
+    }
+
+    @Test
+    void extendsOpenLineWithMostCpuPieces() {
+        // Column 2 (players count from 1) has two O's and no X's, so it is the best Open Line.
+        // Its first empty square is row 1, col 2, which is index 1.
+        Board board = new Board();
+        board.place(1, 1, "O");
+        board.place(2, 1, "O");
+        board.place(3, 3, "X");
+
+        assertEquals(1, new ComputerPlayer().findExtendSquare(board, "O"));
+    }
+
+    @Test
+    void ignoresLinesWithPlayerPieces() {
+        // Row 1 has two O's but also an X, so it is not open (extending it would pick index 2).
+        // Every Open Line has only one O, so the first one wins: column 1, whose first empty square is index 4.
+        Board board = new Board();
+        board.place(0, 0, "O");
+        board.place(0, 1, "O");
+        board.place(0, 3, "X");
+
+        assertEquals(4, new ComputerPlayer().findExtendSquare(board, "O"));
     }
 }
