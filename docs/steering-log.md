@@ -322,3 +322,19 @@ You'll use these in your write-up and slides. Template:
   I had said "Board class" instead of Board object, called methods "objects," and said "class variables"
   instead of fields.
 - **Next:** /demo-prep, then slides as a PDF in `docs/`, then a final checkpoint.
+
+## 2026-12-09 — Demo prep: demo script, slide content, slide deck
+- **Goal:** Get ready for today's demo: a practice script, slide content, the deck itself, and the PDF.
+- **What I asked for:** /demo-prep, then "let's make the slides first and then do the Q&A practice."
+- **How I steered / corrected Claude:**
+  - Claude started the Q&A practice right after writing the slide content. I changed the order: build the
+    actual slides first, then practice Q&A.
+  - I kept the same 3 steering moments as my write-up (Choice Turns, smarter computer, History tab), so the
+    slides and write-up agree.
+  - I chose to have Claude shorten my own write-up Sections 3 and 4 for the "Connecting it to class" and
+    "What I learned" slides, fixing grammar only, instead of writing new answers.
+  - I asked whether the PDF upload was really required before doing it. Claude showed me where the outline
+    and rubric ask for it.
+- **What I learned:** The PDF counts toward the slide-deck grade, and it goes in both `docs/` and Canvas.
+  Reusing my write-up keeps what I say in the demo consistent with what I hand in.
+- **Next:** Q&A practice (6 questions), practice out loud with a timer, and upload the PDF to Canvas.
