@@ -303,3 +303,22 @@ You'll use these in your write-up and slides. Template:
   go to the first line. Starting `bestCount` at 0 means a line needs at least one CPU piece; otherwise the method
   returns -1 and the CPU places randomly.
 - **Next:** Another Should item: F14 "?" name-rules button, or F15 highlight the winning squares.
+
+## 2026-12-09 — Final write-up, concept map top 3, README
+- **Goal:** Finish the final write-up (Sections 2–5), the concept-map top 3, and the README before the deadline.
+- **What I asked for:** What to do next, how long it would take, and a plan to fit 2 hours tonight.
+- **How I steered / corrected Claude:**
+  - I set a 2-hour limit. Claude made a timed plan that checkpoints before the slides, as a safety net.
+  - I picked my own 3 steering moments (forced delete → Choice Turns, a smarter computer, a History tab) and
+    wrote what Claude suggested, what I changed and why, and what happened.
+  - When Claude's Section 3 questions weren't clear, I asked it to re-ask them by saying exactly what was
+    required, and to explain Move's constructor and the private `moves` field first. I asked whether `moves`
+    and `Move(...)` are different things.
+  - When Claude's feedback was confusing, I asked which answer the mistakes were in.
+  - I chose F14 ("?" name rules) and F18 (Resume Unfinished Game) for "What's next."
+- **What I learned:** `Move(...)` is a constructor that builds one Move object; `moves` is Game's private
+  `ArrayList` that holds many of them. `new` creates an object from a class. When a square is clicked, the work
+  passes through BoardPanel → GameManager → Game → Board, and a new Move is created. Claude corrected me on these:
+  I had said "Board class" instead of Board object, called methods "objects," and said "class variables"
+  instead of fields.
+- **Next:** /demo-prep, then slides as a PDF in `docs/`, then a final checkpoint.

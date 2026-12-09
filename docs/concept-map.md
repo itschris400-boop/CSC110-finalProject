@@ -34,6 +34,9 @@
 | Exceptions (`try/catch`) | `GameFileStore.java:110` | If a saved move isn't a number, the line is skipped instead of crashing. |
 
 ## My top 3 ⭐ and why they matter (in my words)
-1.
-2.
-3.
+1. ⭐ **if/else decision trees:** they make the decisions in my app, and they are how my computer player
+   chooses its move (`ComputerPlayer.java`).
+2. ⭐ **Classes:** my classes in `src/` hold the important information: what fields each object has, what
+   information it stores, and how it is used.
+3. ⭐ **Constructors:** they create objects from those classes, and every class has one (for example, `Move(...)`
+   and `Game(...)`).
