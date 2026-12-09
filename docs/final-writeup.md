@@ -1,38 +1,16 @@
-# Final Write-up
-<!-- Assemble with /final-writeup. Due Wed Dec 9. Sections marked (YOU) must be in your own words. -->
+# Final Write-up: Tic-Tac-No
 
-**Name:** · **Project:** · **Repo:**
+## 1. My app
+Tic-Tac-No is a version of tic-tac-toe that uses a 4x4 grid and periodic Choice Turns on top of classic
+tic-tac-toe winning logic (get 4 in a row to win). Choice Turns include the option to delete or place pieces, as you decide. It differs from tic-tac-toe by adding more complexity and
+twists to the normal game. This game is for people who want a complex but rewarding experience: a familiar game
+that is now more complex. I picked this project to understand how tic-tac-toe would be coded in Java and to add
+more complexity to the traditional game.
 
-## 1. Overview
-<!-- What the app does and who it's for. -->
+## 2. How I built it
 
-## 2. Requirements and how I met them
-| Requirement | How it's met | How to test it |
-|---|---|---|
-| | | |
+## 3. Connecting it to class
 
-## 3. Architecture
-<!-- Classes and how they connect. Link docs/03-class-design.md. What changed from the original design and why? -->
+## 4. What I learned
 
-## 4. How to run
-- **Windows:** double-click `run.bat`
-- **Mac:** open Terminal in this folder → `bash run.sh`
-- Sample data:
-
-## 5. Testing
-<!-- JUnit tests by name + what they check. Manual checklist results. -->
-
-## 6. Known issues / not finished
-
-## 7. Concept connections
-<!-- Summary of docs/concept-map.md: your top 3 with a sentence each. -->
-
-## 8. How I steered Claude (YOU)
-<!-- 2-3 specific moments from your steering log. What did Claude do? What did you change and why? -->
-
-## 9. What I learned (YOU)
-<!-- About Java, about building software, about working with AI. Which concept do you understand better now? -->
-
-## 10. With one more week I would... (YOU)
-
-## Notes: "In my words" explanations (YOU, optional, from /explain-it)
+## 5. What's next
